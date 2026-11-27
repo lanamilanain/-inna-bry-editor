@@ -1527,6 +1527,7 @@
                 <button
                   type="button"
                   data-bg-id="${c.id}"
+                  onclick="setSlideBgColor('${c.id}'); closePopover()"
                   class="p-1.5 rounded-xl border flex flex-col items-center gap-1 cursor-pointer touch-manipulation ${
                     active ? 'border-[#2E1B12] bg-[#FAF6F0] ring-2 ring-[#2E1B12]' : 'border-[#E5D9C8] bg-white'
                   }"
@@ -1547,6 +1548,7 @@
             <button
               type="button"
               data-plaque-id="none"
+              onclick="setSelectedPlaque('none'); closePopover()"
               class="p-1.5 rounded-xl border flex flex-col items-center justify-center gap-1 cursor-pointer touch-manipulation ${
                 el.plaque === 'none' ? 'border-[#2E1B12] bg-[#FAF6F0] ring-2 ring-[#2E1B12]' : 'border-[#E5D9C8] bg-white'
               }"
@@ -1560,6 +1562,7 @@
                 <button
                   type="button"
                   data-plaque-id="${c.id}"
+                  onclick="setSelectedPlaque('${c.id}'); closePopover()"
                   class="p-1.5 rounded-xl border flex flex-col items-center gap-1 cursor-pointer touch-manipulation ${
                     active ? 'border-[#2E1B12] bg-[#FAF6F0] ring-2 ring-[#2E1B12]' : 'border-[#E5D9C8] bg-white'
                   }"
@@ -1575,27 +1578,27 @@
         title.textContent = 'Универсальные шаблоны';
         body.innerHTML = `
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" data-preset-id="cover" class="p-3 rounded-xl border border-[#E5D9C8] bg-[#FAF6F0] active:bg-[#F4EADB] text-left cursor-pointer touch-manipulation">
+            <button type="button" data-preset-id="cover" onclick="applyPreset('cover')" class="p-3 rounded-xl border border-[#E5D9C8] bg-[#FAF6F0] active:bg-[#F4EADB] text-left cursor-pointer touch-manipulation">
               <div class="text-xs font-medium text-[#2E1B12] pointer-events-none">Обложка</div>
               <div class="text-[10px] text-[#8C6A4E] pointer-events-none">Шапка · фото · список</div>
             </button>
-            <button type="button" data-preset-id="two-text-one" class="p-3 rounded-xl border border-[#E5D9C8] bg-[#FAF6F0] active:bg-[#F4EADB] text-left cursor-pointer touch-manipulation">
+            <button type="button" data-preset-id="two-text-one" onclick="applyPreset('two-text-one')" class="p-3 rounded-xl border border-[#E5D9C8] bg-[#FAF6F0] active:bg-[#F4EADB] text-left cursor-pointer touch-manipulation">
               <div class="text-xs font-medium text-[#2E1B12] pointer-events-none">2 фото + текст + 1</div>
               <div class="text-[10px] text-[#8C6A4E] pointer-events-none">Классический слайд</div>
             </button>
-            <button type="button" data-preset-id="one-plaque-two" class="p-3 rounded-xl border border-[#E5D9C8] bg-[#FAF6F0] active:bg-[#F4EADB] text-left cursor-pointer touch-manipulation">
+            <button type="button" data-preset-id="one-plaque-two" onclick="applyPreset('one-plaque-two')" class="p-3 rounded-xl border border-[#E5D9C8] bg-[#FAF6F0] active:bg-[#F4EADB] text-left cursor-pointer touch-manipulation">
               <div class="text-xs font-medium text-[#2E1B12] pointer-events-none">Фото + плашка + 2</div>
               <div class="text-[10px] text-[#8C6A4E] pointer-events-none">С цветной плашкой</div>
             </button>
-            <button type="button" data-preset-id="gallery-4" class="p-3 rounded-xl border border-[#E5D9C8] bg-[#FAF6F0] active:bg-[#F4EADB] text-left cursor-pointer touch-manipulation">
+            <button type="button" data-preset-id="gallery-4" onclick="applyPreset('gallery-4')" class="p-3 rounded-xl border border-[#E5D9C8] bg-[#FAF6F0] active:bg-[#F4EADB] text-left cursor-pointer touch-manipulation">
               <div class="text-xs font-medium text-[#2E1B12] pointer-events-none">Коллаж 4 фото</div>
               <div class="text-[10px] text-[#8C6A4E] pointer-events-none">2 + плашка + 2</div>
             </button>
-            <button type="button" data-preset-id="cards-only" class="p-3 rounded-xl border border-[#E5D9C8] bg-[#FAF6F0] active:bg-[#F4EADB] text-left cursor-pointer touch-manipulation">
+            <button type="button" data-preset-id="cards-only" onclick="applyPreset('cards-only')" class="p-3 rounded-xl border border-[#E5D9C8] bg-[#FAF6F0] active:bg-[#F4EADB] text-left cursor-pointer touch-manipulation">
               <div class="text-xs font-medium text-[#2E1B12] pointer-events-none">Две плашки</div>
               <div class="text-[10px] text-[#8C6A4E] pointer-events-none">Инфо без фото</div>
             </button>
-            <button type="button" data-preset-id="empty" class="p-3 rounded-xl border border-dashed border-[#C9B396] bg-white active:bg-[#F4EADB] text-left cursor-pointer touch-manipulation">
+            <button type="button" data-preset-id="empty" onclick="applyPreset('empty')" class="p-3 rounded-xl border border-dashed border-[#C9B396] bg-white active:bg-[#F4EADB] text-left cursor-pointer touch-manipulation">
               <div class="text-xs font-medium text-[#2E1B12] pointer-events-none">Чистый лист</div>
               <div class="text-[10px] text-[#8C6A4E] pointer-events-none">Собрать с нуля</div>
             </button>
@@ -1606,32 +1609,7 @@
       modal.style.display = 'flex';
     }
 
-    // Единый обработчик кликов внутри модального меню (Фон / Плашка / Шаблоны)
-    document.getElementById('popover-modal').addEventListener('click', function (e) {
-      if (e.target.id === 'popover-modal' || e.target.closest('[data-close-popover]')) {
-        closePopover();
-        return;
-      }
-
-      const bgBtn = e.target.closest('[data-bg-id]');
-      if (bgBtn) {
-        setSlideBgColor(bgBtn.getAttribute('data-bg-id'));
-        closePopover();
-        return;
-      }
-
-      const plaqueBtn = e.target.closest('[data-plaque-id]');
-      if (plaqueBtn) {
-        setSelectedPlaque(plaqueBtn.getAttribute('data-plaque-id'));
-        closePopover();
-        return;
-      }
-
-      const presetBtn = e.target.closest('[data-preset-id]');
-      if (presetBtn) {
-        applyPreset(presetBtn.getAttribute('data-preset-id'));
-      }
-    });
+    // Действия меню назначены непосредственно кнопкам для надёжной работы на iOS.
 
     /**
      * Полное обновление интерфейса
