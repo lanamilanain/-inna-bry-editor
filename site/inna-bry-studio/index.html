@@ -845,6 +845,35 @@
         return { rawText: rawText, sources: [] };
       }
 
+      async function callGeminiGroundedSearch(bodyObj, apiKey) {
+        const payload = JSON.parse(JSON.stringify(bodyObj));
+        payload.tools = [{ google_search: {} }];
+        if (!payload.generationConfig) payload.generationConfig = {};
+        payload.generationConfig.maxOutputTokens = 3000;
+        delete payload.generationConfig.responseMimeType;
+        const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
+        const response = await fetchWithTimeout(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-goog-api-key': apiKey
+          },
+          body: JSON.stringify(payload)
+        }, 45000);
+        const responseText = await response.text();
+        let data = null;
+        try { data = JSON.parse(responseText); } catch (e) {}
+        if (!response.ok) {
+          const apiMsg = data && data.error && data.error.message ? data.error.message : responseText.slice(0, 240);
+          throw new Error('Поиск Gemini HTTP ' + response.status + ': ' + apiMsg);
+        }
+        const rawText = data && data.candidates && data.candidates[0] &&
+          data.candidates[0].content && data.candidates[0].content.parts &&
+          data.candidates[0].content.parts.map(function (p) { return p.text || ''; }).join('\n').trim();
+        if (!rawText) throw new Error('Google Search не вернул результаты.');
+        return { rawText: rawText, sources: extractSources(data) };
+      }
+
       async function callGemini(bodyObj, apiKey, useSearch) {
         // Не держим пользователя по несколько минут: один быстрый запрос и
         // максимум один резервный. Поиск получает меньше времени, чем генерация.
@@ -1227,13 +1256,10 @@
 
       // --- MODE B: MAGAZINES & BLOGS ---
       async function runTrendSearch() {
-        const provider = getProvider();
-        const apiKey = provider === 'groq' ? getGroqApiKey() : getApiKey();
+        const apiKey = getApiKey();
         const errBox = document.getElementById('trend-error-box');
         if (!apiKey) {
-          errBox.textContent = provider === 'groq'
-            ? 'Сначала вставь ключ Groq в настройках сверху.'
-            : 'Сначала вставь ключ Gemini в настройках сверху.';
+          errBox.textContent = 'Сначала добавь ключ Gemini в настройках.';
           errBox.classList.remove('hidden');
           return;
         }
@@ -1244,30 +1270,55 @@
 
         errBox.classList.add('hidden');
         btn.disabled = true;
-        btnText.textContent = 'читаю журналы и блоги...';
-
-        const sysPrompt = buildInnaVoiceGuide() + '\n\n' +
-          'Используй Google Search, чтобы найти реальные статьи, эссе и колонки в атмосферных журналах и блогах (Seasons of Life, Kinfolk, The Blueprint, Афиша Daily, Т—Ж, Cup of Jo, Substack) по теме пользователя.\n' +
-          'Проанализируй, что именно они пишут, и предложи небанальные идеи без штампов.\n' +
-          'Верни СТРОГО JSON:\n' +
-          '{"summary": "3 коротких вывода: о чём сейчас пишут журналы и блоги по этой теме", ' +
-          '"posts": [{"title": "сильный заголовок", "sourceNote": "откуда вдохновение (журнал/блог/формат)", "seed": "суть идеи в 1-2 предложениях"}], ' +
-          '"reels": [{"title": "идея Reels", "sourceNote": "откуда заход", "hook": "живая первая фраза", "visual": "простой бытовой кадр"}]}';
+        btnText.textContent = 'ищу реальные публикации...';
 
         try {
-          const requestBody = {
-            systemInstruction: { parts: [{ text: sysPrompt }] },
-            contents: [{ role: 'user', parts: [{ text: 'Поищи в атмосферных журналах и блогах материалы по теме: «' + q + '». Дай разбор + 3 идеи постов/каруселей + 3 идеи Reels. В JSON добавь массив sources с названием и URL найденных публикаций.' }] }],
-            generationConfig: { temperature: 0.8 }
-          };
-          const result = provider === 'groq'
-            ? await callGroq(requestBody, apiKey, true)
-            : await callGemini(requestBody, apiKey, true);
+          // Этап 1. Отдельный поисковый запрос Gemini 2.5 Flash с Google Search.
+          const searchPrompt = [
+            'Ты исследователь онлайн-публикаций для личного блога inna.bry.',
+            'Найди реальные, существующие статьи, эссе и колонки по теме пользователя.',
+            'В первую очередь ищи в Seasons of Life, Kinfolk, The Blueprint, Афиша Daily, Т—Ж, Cup of Jo и Substack, но используй и другие качественные журналы.',
+            'Не выдумывай публикации, авторов, даты или цитаты. Отделяй найденные факты от своих наблюдений.',
+            'Кратко перескажи 5-8 действительно найденных материалов: название, издание, о чём материал и чем интересен его угол.',
+            'Пиши обычным текстом, не JSON. Не создавай идеи постов на этом этапе.'
+          ].join('\n');
+          const research = await callGeminiGroundedSearch({
+            systemInstruction: { parts: [{ text: searchPrompt }] },
+            contents: [{ role: 'user', parts: [{ text: 'Найди реальные журнальные и блоговые публикации по теме: «' + q + '». Нужны конкретные материалы и их содержательные углы.' }] }],
+            generationConfig: { maxOutputTokens: 3000 }
+          }, apiKey);
+
+          if (!research.rawText || !research.rawText.trim()) {
+            throw new Error('Поиск не вернул описаний публикаций.');
+          }
+
+          // Этап 2. Gemini 3.8 Flash анализирует только найденные материалы.
+          btnText.textContent = 'Gemini анализирует публикации...';
+          const synthesisPrompt = buildInnaVoiceGuide() + '\n\n' +
+            'Ты получил результаты реального веб-поиска. Используй ТОЛЬКО сведения из этих результатов. ' +
+            'Не добавляй несуществующие статьи, журналы, авторов или ссылки. Если материалов мало, честно опирайся только на найденное. ' +
+            'Сделай 3 коротких вывода о темах и редакционных подходах, затем 3 идеи постов/каруселей и 3 идеи Reels для inna.bry. ' +
+            'Идеи должны быть самостоятельными, не копировать найденные тексты. ' +
+            'Верни СТРОГО JSON: ' +
+            '{"summary":"3 коротких вывода о найденных публикациях","posts":[{"title":"сильный заголовок","sourceNote":"конкретный материал или редакционный приём, который вдохновил","seed":"суть идеи в 1-2 предложениях"}],"reels":[{"title":"идея Reels","sourceNote":"конкретный материал или редакционный приём, который вдохновил","hook":"живая первая фраза","visual":"простой бытовой кадр"}]}';
+
+          const sourceText = research.sources.map(function (src, i) {
+            return (i + 1) + '. ' + src.title + ' — ' + src.uri;
+          }).join('\n');
+          const result = await callGemini({
+            systemInstruction: { parts: [{ text: synthesisPrompt }] },
+            contents: [{ role: 'user', parts: [{ text:
+              'Тема пользователя: ' + q + '\n\nРЕЗУЛЬТАТЫ ПОИСКА:\n' + research.rawText +
+              '\n\nССЫЛКИ ИСТОЧНИКОВ:\n' + (sourceText || 'Ссылки поисковой системой не возвращены.') +
+              '\n\nПроанализируй найденное и подготовь идеи. Не приписывай источникам то, чего в результатах поиска нет.'
+            }] }],
+            generationConfig: { temperature: 0.7 }
+          }, apiKey, false);
 
           const parsed = parseModelJson(result.rawText);
           lastTrends = {
             summary: parsed.summary || '',
-            sources: result.sources || [],
+            sources: research.sources || [],
             posts: Array.isArray(parsed.posts) ? parsed.posts : [],
             reels: Array.isArray(parsed.reels) ? parsed.reels : []
           };
@@ -1275,7 +1326,7 @@
           showToast('Разбор готов');
         } catch (err) {
           const msg = err && err.message ? err.message : 'ошибка сети';
-          errBox.textContent = 'Не удалось разобрать через ' + (provider === 'groq' ? 'Groq' : 'Gemini') + ' (' + msg + ').';
+          errBox.textContent = 'Не удалось найти и разобрать публикации через Gemini (' + msg + ').';
           errBox.classList.remove('hidden');
         } finally {
           btn.disabled = false;
