@@ -364,7 +364,7 @@
 
           <div class="flex flex-wrap items-center justify-between gap-2">
             <label class="flex items-center gap-2 text-xs text-[#F6E5C8]/70 cursor-pointer select-none">
-              <input id="toggle-web-search" type="checkbox" checked class="accent-[#FFAF46] w-3.5 h-3.5" />
+              <input id="toggle-web-search" type="checkbox" class="accent-[#FFAF46] w-3.5 h-3.5" />
               <span>искать углы в сети</span>
             </label>
             <label class="flex items-center gap-2 text-xs text-[#F6E5C8]/70 cursor-pointer select-none">
@@ -748,43 +748,63 @@
         return out.slice(0, 5);
       }
 
-      async function callGemini(bodyObj, apiKey, useSearch) {
-        const models = ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash'];
-        let lastErr = null;
+      async function fetchWithTimeout(url, options, timeoutMs) {
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        let timer = null;
+        if (controller) {
+          options.signal = controller.signal;
+          timer = setTimeout(function () { controller.abort(); }, timeoutMs);
+        }
+        try {
+          return await fetch(url, options);
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
+      }
 
-        for (let i = 0; i < models.length; i++) {
+      async function callGemini(bodyObj, apiKey, useSearch) {
+        const attempts = useSearch
+          ? [
+              { model: 'gemini-flash-latest', search: true, timeout: 14000 },
+              { model: 'gemini-flash-latest', search: false, timeout: 14000 },
+              { model: 'gemini-2.5-flash', search: false, timeout: 14000 }
+            ]
+          : [
+              { model: 'gemini-flash-latest', search: false, timeout: 14000 },
+              { model: 'gemini-2.5-flash', search: false, timeout: 14000 },
+              { model: 'gemini-2.5-flash-lite', search: false, timeout: 12000 }
+            ];
+
+        let lastErr = null;
+        for (let i = 0; i < attempts.length; i++) {
+          const att = attempts[i];
           const payload = JSON.parse(JSON.stringify(bodyObj));
-          if (models[i] !== 'gemini-3.5-flash-lite') {
-            payload.generationConfig = payload.generationConfig || {};
-            payload.generationConfig.thinkingConfig = { thinkingLevel: 'low' };
-          }
-          if (useSearch) {
+          if (att.search) {
             payload.tools = [{ google_search: {} }];
             if (payload.generationConfig) delete payload.generationConfig.responseMimeType;
+          } else {
+            if (!payload.generationConfig) payload.generationConfig = {};
+            payload.generationConfig.responseMimeType = 'application/json';
           }
-          const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + models[i] + ':generateContent';
+          const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + att.model + ':generateContent';
           try {
-            const response = await fetch(url, {
+            const response = await fetchWithTimeout(url, {
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json',
                 'X-goog-api-key': apiKey
               },
               body: JSON.stringify(payload)
-            });
+            }, att.timeout);
             const text = await response.text();
             let data = null;
             try { data = JSON.parse(text); } catch (e) {}
             if (!response.ok) {
-              const apiMsg = data && data.error && data.error.message ? data.error.message : text.slice(0, 140);
+              const apiMsg = data && data.error && data.error.message ? data.error.message : text.slice(0, 120);
               const err = new Error('HTTP ' + response.status + ': ' + apiMsg);
               err.status = response.status;
               if (response.status === 401 || response.status === 403) throw err;
               lastErr = err;
-              if (useSearch && response.status === 400) {
-                return await callGemini(bodyObj, apiKey, false);
-              }
-              if (i < models.length - 1) await new Promise(function (r) { setTimeout(r, 500); });
               continue;
             }
             const rawText = data && data.candidates && data.candidates[0] &&
@@ -796,11 +816,10 @@
             lastErr = new Error('Пустой ответ модели');
           } catch (err) {
             if (err && (err.status === 401 || err.status === 403)) throw err;
-            lastErr = err;
-            if (i < models.length - 1) await new Promise(function (r) { setTimeout(r, 500); });
+            lastErr = err && err.name === 'AbortError' ? new Error('Таймаут ответа') : err;
           }
         }
-        throw lastErr || new Error('Серверы Gemini временно перегружены');
+        throw lastErr || new Error('Нет ответа от Gemini API');
       }
 
       function fixDash(str) {
@@ -982,11 +1001,9 @@
           errTitle.textContent = (msg.indexOf('503') !== -1 || msg.indexOf('429') !== -1)
             ? '[ серверы перегружены ]'
             : '[ ошибка gemini ]';
-          errText.textContent = msg.indexOf('429') !== -1
-            ? 'Google ограничил запрос по квоте или частоте обращений. Проверь лимиты Gemini API. Подробности: ' + msg
-            : (msg.indexOf('503') !== -1
-              ? 'Сервер Gemini сейчас перегружен. Это не ошибка сайта. Попробуй позже. Подробности: ' + msg
-              : 'Не удалось собрать. Подробности: ' + msg);
+          errText.textContent = (msg.indexOf('503') !== -1 || msg.indexOf('429') !== -1)
+            ? 'Модели сейчас на пике нагрузки — подожди 10 секунд и нажми ещё раз.'
+            : 'Не удалось собрать (' + msg + ').';
           errBox.classList.remove('hidden');
         } finally {
           btn.disabled = false;
@@ -1145,11 +1162,9 @@
           showToast('Разбор готов');
         } catch (err) {
           const msg = err && err.message ? err.message : 'ошибка сети';
-          errBox.textContent = msg.indexOf('429') !== -1
-            ? 'Google ограничил запрос по квоте или частоте обращений. Проверь лимиты Gemini API и Search grounding в AI Studio. Подробности: ' + msg
-            : (msg.indexOf('503') !== -1
-              ? 'Сервер Gemini сейчас перегружен. Это не ошибка сайта. Попробуй позже. Подробности: ' + msg
-              : 'Не удалось разобрать. Подробности: ' + msg);
+          errBox.textContent = (msg.indexOf('503') !== -1 || msg.indexOf('429') !== -1)
+            ? 'Модели временно перегружены — попробуй ещё раз через 10 секунд.'
+            : 'Не удалось разобрать (' + msg + ').';
           errBox.classList.remove('hidden');
         } finally {
           btn.disabled = false;
