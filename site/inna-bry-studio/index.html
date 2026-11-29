@@ -1,0 +1,1617 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#140D0A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="inna.bry" />
+  <title>inna.bry · студия</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Overpass:wght@200;300;400;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      --bg: #140D0A;
+      --surface: #1A120E;
+      --surface-2: #221712;
+      --cream: #F6E5C8;
+      --cream-muted: rgba(246, 229, 200, 0.54);
+      --apricot: #FFAF46;
+      --terracotta: #B75B29;
+      --golden: #DCA83B;
+      --rust-bg: rgba(143, 48, 26, 0.15);
+      --border: rgba(246, 229, 200, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--cream);
+      font-family: 'Overpass', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-weight: 300;
+      letter-spacing: -0.015em;
+      line-height: 1.48;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-image: radial-gradient(ellipse 65% 24% at 50% 0%, rgba(183, 91, 41, 0.08), transparent 65%);
+    }
+
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding-bottom: 108px;
+    }
+
+    .service-cap {
+      text-transform: uppercase;
+      letter-spacing: 0.26em;
+      font-size: 10.5px;
+      font-weight: 400;
+      color: var(--cream-muted);
+    }
+
+    .bracket-tag {
+      color: var(--golden);
+      font-size: 12px;
+      font-weight: 300;
+    }
+
+    .card-surface {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    .inna-slide-card {
+      background: linear-gradient(180deg, #160E0A 0%, #110A07 100%);
+      border: 1px solid rgba(183, 91, 41, 0.25);
+      border-radius: 14px;
+      padding: 18px 18px 14px;
+    }
+
+    .slide-heading-base {
+      color: var(--apricot);
+      font-weight: 300;
+      font-size: 21px;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+    }
+
+    .slide-heading-accent {
+      font-family: 'Alexandra Zeferino Two', 'Marck Script', cursive;
+      color: var(--terracotta);
+      font-size: 32px;
+      line-height: 0.85;
+      font-weight: 400;
+      margin-left: 5px;
+      display: inline-block;
+    }
+
+    .callout-rust {
+      background-color: var(--rust-bg);
+      border-left: 2px solid var(--terracotta);
+      border-radius: 0 10px 10px 0;
+    }
+
+    .input-field {
+      width: 100%;
+      background-color: #120B08;
+      border: 1px solid rgba(246, 229, 200, 0.1);
+      border-radius: 11px;
+      color: var(--cream);
+      padding: 11px 13px;
+      font-family: 'Overpass', sans-serif;
+      font-size: 14.5px;
+      font-weight: 300;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .input-field:focus {
+      border-color: var(--apricot);
+    }
+
+    .input-field::placeholder {
+      color: rgba(246, 229, 200, 0.32);
+    }
+
+    .btn-primary {
+      background-color: var(--apricot);
+      color: #140D0A;
+      font-weight: 600;
+      border-radius: 11px;
+      padding: 11px 16px;
+      font-size: 14px;
+      transition: transform 0.12s ease, opacity 0.2s ease;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background-color: var(--surface-2);
+      color: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 13px;
+      font-size: 13px;
+      font-weight: 400;
+      cursor: pointer;
+    }
+
+    .seg-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #120B08;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .seg-btn {
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      color: var(--cream-muted);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--surface-2);
+      color: var(--apricot);
+      font-weight: 400;
+    }
+
+    .res-tab {
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--cream-muted);
+      background: transparent;
+      border: 1px solid rgba(246, 229, 200, 0.11);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .res-tab.active {
+      background: rgba(255, 175, 70, 0.14);
+      border-color: var(--apricot);
+      color: var(--apricot);
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: rgba(20, 13, 10, 0.95);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      z-index: 40;
+      padding: 8px 28px calc(12px + env(safe-area-inset-bottom));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 6px 18px;
+      color: var(--cream-muted);
+      font-size: 11px;
+      letter-spacing: 0.02em;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: color 0.16s ease;
+    }
+
+    .nav-btn.active {
+      color: var(--apricot);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 6, 4, 0.82);
+      backdrop-filter: blur(4px);
+      z-index: 60;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    @media (min-width: 520px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px 20px 0 0;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 20px;
+    }
+
+    @media (min-width: 520px) {
+      .modal-sheet {
+        border-radius: 20px;
+      }
+    }
+
+    .toast-box {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: #241711;
+      border: 1px solid var(--golden);
+      color: var(--cream);
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      z-index: 80;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .toast-box.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast-box" role="status" aria-live="polite"></div>
+
+  <div class="app-shell px-4 pt-4">
+    <!-- Minimalist Header -->
+    <header class="flex items-center justify-between pb-3.5 mb-4 border-b border-[#F6E5C8]/10">
+      <div class="flex items-baseline gap-2.5">
+        <h1 class="service-cap text-[#F6E5C8] text-xs m-0">INNA.BRY</h1>
+        <span class="bracket-tag">[ студия ]</span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-api-badge" type="button" class="flex items-center gap-1.5 py-1.5 px-2.5 text-[11px] rounded-full border border-[#F6E5C8]/10 bg-transparent text-[#F6E5C8]/75 cursor-pointer hover:border-[#DCA83B] transition">
+          <span id="api-status-dot" class="status-dot bg-[#DCA83B]"></span>
+          <span id="api-status-label">нужен ключ</span>
+        </button>
+        <button id="btn-open-settings" type="button" class="p-2 rounded-full border border-[#F6E5C8]/10 bg-transparent text-[#F6E5C8]/75 cursor-pointer hover:border-[#DCA83B] transition" aria-label="Настройки">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- TAB 1: STUDIO -->
+    <section id="view-studio" class="space-y-4">
+      <div class="seg-wrap">
+        <button id="mode-topic-btn" type="button" class="seg-btn active">по моей теме</button>
+        <button id="mode-trends-btn" type="button" class="seg-btn">журналы и блоги</button>
+      </div>
+
+      <!-- MODE A: MY TOPIC -->
+      <div id="panel-topic" class="space-y-4">
+        <div class="card-surface p-4 space-y-3">
+          <div class="space-y-1.5">
+            <span class="service-cap block">ЧТО СГЕНЕРИРОВАТЬ</span>
+            <div id="format-chips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <textarea id="gen-topic" rows="3" class="input-field" placeholder="Накидай тему своими словами — AI напишет только по тому, что ты дала, без лишних выдумок..."></textarea>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="flex items-center gap-2 text-xs text-[#F6E5C8]/70 cursor-pointer select-none">
+              <input id="toggle-web-search" type="checkbox" checked class="accent-[#FFAF46] w-3.5 h-3.5" />
+              <span>искать углы в сети</span>
+            </label>
+            <label class="flex items-center gap-2 text-xs text-[#F6E5C8]/70 cursor-pointer select-none">
+              <input id="toggle-personal-bio" type="checkbox" class="accent-[#FFAF46] w-3.5 h-3.5" />
+              <span>добавить факты обо мне</span>
+            </label>
+          </div>
+
+          <button id="btn-generate" type="button" class="btn-primary w-full">
+            <span id="gen-btn-text">сгенерировать</span>
+          </button>
+        </div>
+
+        <!-- Error Box -->
+        <div id="gen-error-box" class="callout-rust p-3.5 text-xs leading-relaxed text-[#F6E5C8]/90 space-y-1.5 hidden">
+          <div class="flex items-center justify-between gap-2">
+            <span id="gen-error-title" class="bracket-tag">[ нужен ключ gemini ]</span>
+            <button id="btn-error-settings" type="button" class="text-[11px] text-[#FFAF46] underline underline-offset-2 bg-transparent border-0 cursor-pointer">настройки</button>
+          </div>
+          <div id="gen-error-text"></div>
+        </div>
+
+        <!-- Focused Output Area -->
+        <div id="gen-output" class="space-y-3 hidden">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar" id="res-tabs">
+              <button type="button" data-res-tab="main" class="res-tab active" id="tab-main-btn">результат</button>
+              <button type="button" data-res-tab="hooks" class="res-tab">заголовки и хуки</button>
+            </div>
+            <button id="btn-save-generated" type="button" class="text-[11.5px] text-[#FFAF46] bg-transparent border-0 cursor-pointer shrink-0 px-1">сохранить</button>
+          </div>
+
+          <!-- Sub-view 1: Main format output (slides OR 3 variants of IG/Threads/Telegram) -->
+          <div id="res-view-main" class="space-y-3">
+            <!-- Slides / Reels container -->
+            <div id="main-slides-wrap" class="space-y-3 hidden">
+              <div class="flex items-center justify-between px-0.5">
+                <span id="slides-section-label" class="service-cap">СЛАЙДЫ КАРУСЕЛИ · 3:4</span>
+                <button id="btn-copy-all-slides" type="button" class="text-xs text-[#DCA83B] bg-transparent border-0 cursor-pointer">копировать всё</button>
+              </div>
+              <div id="gen-slides-cards" class="space-y-3"></div>
+            </div>
+
+            <!-- Text Variants container (Instagram / Threads / Telegram) -->
+            <div id="main-variants-wrap" class="space-y-3 hidden">
+              <div id="variant-pills" class="flex gap-1.5 overflow-x-auto no-scrollbar"></div>
+              <div class="card-surface p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span id="variant-title" class="service-cap">ВАРИАНТ 1</span>
+                  <div class="flex items-center gap-3">
+                    <span id="variant-char-count" class="text-[11px] text-[#F6E5C8]/45">0</span>
+                    <button id="btn-copy-variant" type="button" class="text-xs text-[#DCA83B] bg-transparent border-0 cursor-pointer">копировать</button>
+                  </div>
+                </div>
+                <div id="variant-text" class="whitespace-pre-wrap text-[14.5px] leading-[1.6] text-[#F6E5C8]/92"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-view 2: Headlines & Hooks -->
+          <div id="res-view-hooks" class="space-y-3 hidden">
+            <div id="gen-trend-box" class="callout-rust p-3.5 space-y-1.5 hidden">
+              <div class="service-cap text-[#DCA83B]">ЧТО ПИШУТ В ЖУРНАЛАХ И БЛОГАХ</div>
+              <div id="gen-trend-text" class="text-[13px] leading-relaxed text-[#F6E5C8]/90"></div>
+              <div id="gen-sources-list" class="flex flex-wrap gap-2 pt-1"></div>
+            </div>
+
+            <div class="card-surface p-3.5 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="service-cap">ХУКОВЫЕ ЗАГОЛОВКИ</span>
+                <button id="btn-sharper-headlines" type="button" class="text-[11px] text-[#FFAF46] bg-transparent border-0 cursor-pointer shrink-0 p-0">ещё острее ↻</button>
+              </div>
+              <div id="gen-headlines-list" class="space-y-1.5"></div>
+            </div>
+
+            <div class="card-surface p-3.5 space-y-2">
+              <div class="service-cap">ХУКИ ДЛЯ СТАРТА</div>
+              <div id="gen-hooks-list" class="space-y-1.5"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODE B: EDITORIAL MAGAZINES & BLOGS -->
+      <div id="panel-trends" class="space-y-4 hidden">
+        <div class="card-surface p-4 space-y-3">
+          <div class="bracket-tag">[ разбор журналов и блогов ]</div>
+          <p class="text-xs text-[#F6E5C8]/65 m-0 leading-relaxed">
+            Ищет реальные статьи и эссе в атмосферных журналах и блогах (Seasons, Kinfolk, The Blueprint, Афиша, Cup of Jo, Substack) и предлагает живые идеи.
+          </p>
+          <input id="trend-query" type="text" class="input-field text-sm" placeholder="Тема: например, декабрь дома, зимнее кино, новогодний стол..." />
+          <button id="btn-find-trends" type="button" class="btn-primary w-full">
+            <span id="trend-btn-text">разобрать блоги и дать идеи</span>
+          </button>
+        </div>
+
+        <div id="trend-error-box" class="callout-rust p-3.5 text-xs text-[#F6E5C8]/90 hidden"></div>
+
+        <div id="trend-output" class="space-y-3 hidden">
+          <div class="callout-rust p-3.5 space-y-1.5">
+            <div class="service-cap text-[#DCA83B]">О ЧЁМ СЕЙЧАС ПИШУТ</div>
+            <div id="trend-summary-text" class="text-[13px] leading-relaxed text-[#F6E5C8]/90"></div>
+            <div id="trend-sources-list" class="flex flex-wrap gap-2 pt-1"></div>
+          </div>
+
+          <div class="space-y-2.5">
+            <div class="service-cap px-0.5">ИДЕИ ПОСТОВ И КАРУСЕЛЕЙ</div>
+            <div id="trend-posts-list" class="space-y-2.5"></div>
+          </div>
+
+          <div class="space-y-2.5">
+            <div class="service-cap px-0.5">ИДЕИ REELS</div>
+            <div id="trend-reels-list" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SAVED -->
+    <section id="view-saved" class="space-y-3.5 hidden">
+      <div class="card-surface p-3.5 space-y-2.5">
+        <div class="flex gap-2">
+          <input id="quick-idea-input" type="text" class="input-field text-sm py-2" placeholder="Быстро записать идею..." />
+          <button id="btn-add-quick-idea" type="button" class="btn-primary py-2 px-3.5 text-xs shrink-0">+ идея</button>
+        </div>
+        <div id="saved-filters" class="flex gap-1.5 overflow-x-auto no-scrollbar"></div>
+      </div>
+
+      <div id="saved-list" class="space-y-2.5"></div>
+
+      <!-- Editor -->
+      <div id="draft-editor-panel" class="card-surface p-4 space-y-3 hidden">
+        <div class="flex items-center justify-between gap-2">
+          <button id="btn-back-saved" type="button" class="text-xs text-[#DCA83B] bg-transparent border-0 cursor-pointer">← в копилку</button>
+          <button id="btn-delete-draft" type="button" class="text-xs text-[#E57357] bg-transparent border-0 cursor-pointer">удалить</button>
+        </div>
+
+        <input id="ed-title" type="text" class="input-field text-sm" placeholder="Название" />
+        <div class="grid grid-cols-2 gap-2">
+          <select id="ed-format" class="input-field text-xs py-2">
+            <option value="карусель">карусель</option>
+            <option value="рилз">рилз</option>
+            <option value="инстаграм">пост в инстаграм</option>
+            <option value="тредс">пост в тредс</option>
+            <option value="телеграм">пост в телеграм</option>
+          </select>
+          <select id="ed-status" class="input-field text-xs py-2">
+            <option value="идея">статус: идея</option>
+            <option value="черновик">статус: черновик</option>
+            <option value="готово">статус: готово</option>
+            <option value="вышло">статус: вышло</option>
+          </select>
+        </div>
+
+        <div>
+          <div class="flex justify-between mb-1">
+            <label for="ed-hook" class="service-cap">ЗАГОЛОВОК / ХУК</label>
+            <button data-copy-input="ed-hook" type="button" class="copy-input-btn text-[11px] text-[#DCA83B] bg-transparent border-0 cursor-pointer">копировать</button>
+          </div>
+          <input id="ed-hook" type="text" class="input-field text-sm" />
+        </div>
+
+        <div>
+          <div class="flex justify-between mb-1">
+            <label for="ed-body" class="service-cap">ТЕКСТ / СЛАЙДЫ</label>
+            <div class="flex gap-2">
+              <span id="ed-body-counter" class="text-[11px] text-[#F6E5C8]/45">0</span>
+              <button data-copy-input="ed-body" type="button" class="copy-input-btn text-[11px] text-[#DCA83B] bg-transparent border-0 cursor-pointer">копировать</button>
+            </div>
+          </div>
+          <textarea id="ed-body" rows="9" class="input-field text-sm leading-relaxed"></textarea>
+        </div>
+
+        <button id="btn-save-draft-now" type="button" class="btn-primary w-full">сохранить</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- 2-Tab Bottom Nav -->
+  <nav class="bottom-nav" aria-label="Навигация">
+    <button data-tab="studio" type="button" class="nav-btn active">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"></path>
+      </svg>
+      <span>генератор</span>
+    </button>
+    <button data-tab="saved" type="button" class="nav-btn">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+      </svg>
+      <span>копилка</span>
+    </button>
+  </nav>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet space-y-4">
+      <div class="flex items-center justify-between">
+        <span class="bracket-tag">[ настройки и бэкап ]</span>
+        <button id="btn-close-settings" type="button" class="btn-secondary py-1.5 px-3 text-xs">закрыть</button>
+      </div>
+
+      <div class="card-surface p-3.5 space-y-2.5">
+        <div class="service-cap">КЛЮЧ GEMINI API</div>
+        <p class="text-xs text-[#F6E5C8]/70 m-0 leading-relaxed">
+          Вставь ключ из Google AI Studio (начинается с AQ...). Хранится только на твоём телефоне.
+        </p>
+        <input id="input-api-key" type="password" class="input-field text-sm" placeholder="AQ... или AIzaSy..." autocomplete="off" />
+        <div class="flex gap-2">
+          <button id="btn-save-api-key" type="button" class="btn-primary flex-1 py-2 text-xs">сохранить</button>
+          <button id="btn-test-api-key" type="button" class="btn-secondary py-2 px-3 text-xs">проверить</button>
+          <button id="btn-clear-api-key" type="button" class="btn-secondary py-2 px-3 text-xs">удалить</button>
+        </div>
+        <div id="api-test-result" class="text-[11.5px] hidden"></div>
+      </div>
+
+      <div class="card-surface p-3.5 space-y-2.5">
+        <div class="service-cap">РЕЗЕРВНАЯ КОПИЯ (JSON)</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-export-json" type="button" class="btn-secondary py-2 text-xs">скачать бэкап</button>
+          <label class="btn-secondary py-2 text-xs text-center cursor-pointer block">
+            загрузить бэкап
+            <input id="input-import-json" type="file" accept="application/json,.json" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirm-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet space-y-4">
+      <div class="bracket-tag">[ подтверждение ]</div>
+      <p id="confirm-message" class="text-sm text-[#F6E5C8] m-0"></p>
+      <div class="flex gap-2">
+        <button id="btn-confirm-cancel" type="button" class="btn-secondary flex-1">отмена</button>
+        <button id="btn-confirm-ok" type="button" class="btn-primary flex-1">удалить</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'inna_bry_studio_v1';
+      const API_KEY_STORAGE = 'inna_bry_gemini_key_v1';
+      const SAVED_FILTERS = ['все', 'идея', 'черновик', 'готово', 'вышло'];
+
+      const FORMATS = [
+        { id: 'carousel', label: 'карусель', limit: 0 },
+        { id: 'reels', label: 'рилз', limit: 0 },
+        { id: 'instagram', label: 'пост в инстаграм', limit: 2200 },
+        { id: 'threads', label: 'пост в тредс', limit: 500 },
+        { id: 'telegram', label: 'пост в телеграм', limit: 4000 }
+      ];
+
+      let state = loadState();
+      let selectedFormat = 'carousel';
+      let activeResTab = 'main';
+      let activeVariantIdx = 0;
+      let activeSavedFilter = 'все';
+      let currentDraftId = null;
+      let lastGenerated = null;
+      let lastTrends = null;
+      let confirmCallback = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return { drafts: Array.isArray(parsed.drafts) ? parsed.drafts : [] };
+          }
+        } catch (e) {}
+        return { drafts: [] };
+      }
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      function extractCleanApiKey(raw) {
+        const text = String(raw || '').trim();
+        if (!text) return '';
+        const headerMatch = text.match(/X-goog-api-key:\s*([^'"\s\\]+)/i);
+        if (headerMatch && headerMatch[1]) return headerMatch[1].trim();
+        const keyMatch = text.match(/(?:AQ\.[A-Za-z0-9._-]+|AIza[0-9A-Za-z_-]{20,})/);
+        if (keyMatch && keyMatch[0]) return keyMatch[0].trim();
+        return text;
+      }
+
+      function getApiKey() {
+        try { return localStorage.getItem(API_KEY_STORAGE) || ''; } catch (e) { return ''; }
+      }
+
+      function setApiKey(val) {
+        const clean = extractCleanApiKey(val);
+        try {
+          if (clean) localStorage.setItem(API_KEY_STORAGE, clean);
+          else localStorage.removeItem(API_KEY_STORAGE);
+        } catch (e) {}
+        updateApiBadge();
+        return clean;
+      }
+
+      function updateApiBadge() {
+        const hasKey = Boolean(getApiKey());
+        document.getElementById('api-status-dot').style.backgroundColor = hasKey ? '#7BC47F' : '#DCA83B';
+        document.getElementById('api-status-label').textContent = hasKey ? 'ai готов' : 'нужен ключ';
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(el._timer);
+        el._timer = setTimeout(function () { el.classList.remove('show'); }, 2200);
+      }
+
+      function copyText(text) {
+        if (!text) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast('Скопировано');
+          }).catch(function () { fallbackCopy(text); });
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try { document.execCommand('copy'); showToast('Скопировано'); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function openConfirm(msg, onOk) {
+        document.getElementById('confirm-message').textContent = msg;
+        confirmCallback = onOk;
+        document.getElementById('confirm-modal').classList.remove('hidden');
+      }
+
+      function closeConfirm() {
+        confirmCallback = null;
+        document.getElementById('confirm-modal').classList.add('hidden');
+      }
+
+      function parseModelJson(rawText) {
+        let cleaned = String(rawText || '').trim();
+        cleaned = cleaned.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```$/i, '').trim();
+        const first = cleaned.indexOf('{');
+        const last = cleaned.lastIndexOf('}');
+        if (first !== -1 && last !== -1 && last > first) {
+          cleaned = cleaned.slice(first, last + 1);
+        }
+        return JSON.parse(cleaned);
+      }
+
+      function extractSources(data) {
+        const chunks = data && data.candidates && data.candidates[0] &&
+          data.candidates[0].groundingMetadata &&
+          data.candidates[0].groundingMetadata.groundingChunks;
+        if (!Array.isArray(chunks)) return [];
+        const seen = {};
+        const out = [];
+        chunks.forEach(function (c) {
+          if (c && c.web && c.web.uri && !seen[c.web.uri]) {
+            seen[c.web.uri] = true;
+            out.push({ uri: c.web.uri, title: c.web.title || c.web.uri });
+          }
+        });
+        return out.slice(0, 5);
+      }
+
+      async function callGemini(bodyObj, apiKey, useSearch) {
+        const models = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash', 'gemini-flash-latest'];
+        let lastErr = null;
+
+        for (let i = 0; i < models.length; i++) {
+          const payload = JSON.parse(JSON.stringify(bodyObj));
+          if (useSearch) {
+            payload.tools = [{ google_search: {} }];
+            if (payload.generationConfig) delete payload.generationConfig.responseMimeType;
+          }
+          const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + models[i] + ':generateContent';
+          try {
+            const response = await fetch(url, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'X-goog-api-key': apiKey
+              },
+              body: JSON.stringify(payload)
+            });
+            const text = await response.text();
+            let data = null;
+            try { data = JSON.parse(text); } catch (e) {}
+            if (!response.ok) {
+              const apiMsg = data && data.error && data.error.message ? data.error.message : text.slice(0, 140);
+              const err = new Error('HTTP ' + response.status + ': ' + apiMsg);
+              err.status = response.status;
+              if (response.status === 401 || response.status === 403) throw err;
+              lastErr = err;
+              if (useSearch && response.status === 400) {
+                return await callGemini(bodyObj, apiKey, false);
+              }
+              if (i < models.length - 1) await new Promise(function (r) { setTimeout(r, 500); });
+              continue;
+            }
+            const rawText = data && data.candidates && data.candidates[0] &&
+              data.candidates[0].content && data.candidates[0].content.parts &&
+              data.candidates[0].content.parts.map(function (p) { return p.text || ''; }).join('\n').trim();
+            if (rawText) {
+              return { rawText: rawText, sources: extractSources(data) };
+            }
+            lastErr = new Error('Пустой ответ модели');
+          } catch (err) {
+            if (err && (err.status === 401 || err.status === 403)) throw err;
+            lastErr = err;
+            if (i < models.length - 1) await new Promise(function (r) { setTimeout(r, 500); });
+          }
+        }
+        throw lastErr || new Error('Серверы Gemini временно перегружены');
+      }
+
+      function fixDash(str) {
+        return String(str || '').replace(/[—–]/g, '-');
+      }
+
+      function buildInnaVoiceGuide(includeBio) {
+        const lines = [
+          'Ты - копирайтер для моего личного блога inna.bry. Пиши на русском языке, строго соблюдая правила ниже.',
+          '',
+          'ГЛАВНОЕ ПРАВИЛО ТОЧНОСТИ (СТРОГО!)',
+          '- Пиши ТОЛЬКО по той теме и тем фактам, которые я сама дала в поле «Тема».',
+          '- КАТЕГОРИЧЕСКИ ЗАПРЕЩЕНО выдумывать за меня конкретные подарки, рисунки, диалоги, игрушки (никакого лего, фиолетовых волос, выдуманных кексов и прочих выдуманных сценок, если я сама их не назвала!).',
+          '- Если тема касается материнства или дочки: моей дочке 10 лет, она почти подросток (никаких малышовых деталей, игрушек, детских рисунков и «лего на полу»).',
+          '- Если фактов в запросе мало - пиши честную, живую, узнаваемую мысль или наблюдение по теме, не сочиняя вымышленную биографию.',
+          ''
+        ];
+
+        if (includeBio) {
+          lines.push(
+            'КТО Я (ТОЛЬКО ЕСЛИ УМЕСТНО ПО СМЫСЛУ)',
+            '- Я Инна, живу в Верее - самом маленьком городе Подмосковья. Муж Саша, дочка Василиса (10 лет, почти подросток) и рыжий кот.',
+            '- Уволилась с госслужбы, развиваю блог и творческие проекты.',
+            '- Люблю сезонный декор дома, детективы, сладкую выпечку, домашние вечеринки для близких и «Гарри Поттера».',
+            '- Не перечисляй всё это списком - возьми максимум 1 деталь, если она правда к месту.',
+            ''
+          );
+        }
+
+        lines.push(
+          'ГОЛОС И СТИЛЬ',
+          '- Пиши живо, разговорно, просто и по-человечески - от первого лица и на «ты», как переписка или разговор с подругой. Без пафоса, журнальной слащавости, поучений «сверху» и инфобиза.',
+          '- Взгляд и лёгкая самоирония в духе Кэрри Брэдшоу: наблюдательность к обычным привычкам, мягкая улыбка над собой - но как интонация, а НЕ как повторяющиеся фразы-шаблоны.',
+          '- Честность и живые сцены (в духе mrs.romashko): если есть ситуация с людьми - пиши живую прямую речь и короткие диалоги вместо сухого пересказа. Сильную или ироничную мысль выноси отдельной короткой строкой.',
+          '- Показывать, а не рассказывать: вместо общих оценок («было уютно», «грустный месяц», «вкусная выпечка») давай точные, логичные бытовые детали и контраст с погодой за окном - без вычурных литературных украшательств.',
+          '- Разнообразие: каждый текст должен начинаться по-новому, со своим ритмом, ходом мысли и углом подачи. Никаких кочующих формул из поста в пост.',
+          '',
+          'ПУНКТУАЦИЯ (СТРОГО)',
+          '- Используй ТОЛЬКО короткое тире «-» (дефис), ВСЕГДА. Никогда не ставь длинное тире и среднее тире - ни внутри предложений, ни в паузах, ни в диалогах.',
+          '- Для авторских ремарок, самоиронии и закадровых мыслей используй квадратные скобки [ ] вместо круглых ( ). Ставь их дозированно - 1-2 раза на пост, каждый раз с разной интонацией.',
+          '',
+          'ЖЕСТКИЙ СТОП-ЛИСТ (ВЫРЕЗАЙ ВСЕГДА)',
+          '- Заезженные связки-костыли: «официально», «официально объявляю», «и я невольно думаю», «пять вечера, за окном темно, щёлкает лампа», повторяющееся [Спойлер: ...].',
+          '- Уютные и блогерские клише: «внутри становится тепло», «греет лучше пледа», «магия уюта», «наполняет душу светом», «тёплый свет» (как пустой наполнитель), «делает обычные дни приятнее», «превращать рутину в ритуалы», «без спешки и громких советов», «мои люди и мои закаты», «вместо пробок и шума», «кто здесь по ту сторону экрана», «делюсь тем, что люблю», «нереально», «уникальный», «лучший».',
+          '- Канцелярит и пассивный залог: «является», «данный», «осуществлять», отглагольные существительные.',
+          '- Дешёвый кликбейт и рекламный тон («секреты декораторов», «лайфхаки, которые изменят жизнь»).',
+          '',
+          'ПРАВИЛА ДЛЯ ОЗВУЧЕК И ПОДПИСЕЙ REELS',
+          '- Никогда не делай в озвучке «опись имущества» (не перечисляй предметы, которые зритель и так видит на экране).',
+          '- Голос должен давать сильный хук в первых 2 секундах, живую мысль, эмоцию или контраст - и оставлять паузы под музыку.',
+          '- Подгоняй длину озвучки под хронометраж ролика (примерно 2-2,5 слова в секунду для спокойного темпа).',
+          '- Всегда добавляй короткую цепляющую строку поверх первых 2 секунд видео для тех, кто смотрит без звука.',
+          '',
+          'ПРАВИЛА ДЛЯ ХУКОВЫХ ЗАГОЛОВКОВ, ОБЛОЖЕК И SEO',
+          '- ЗАГОЛОВКИ ДОЛЖНЫ БЫТЬ ХУКАМИ, которые цепляют с первых 2-3 слов и заставляют остановиться в ленте.',
+          '- КАТЕГОРИЧЕСКИ ЗАПРЕЩЕНЫ пресные заголовки-справки вроде «Честный разговор о...», «Моё личное 24 ноября», «Размышления о...», «О роли...».',
+          '- Строй каждый из 5 заголовков по разной сильной механике: 1) острый контраст или парадокс («от «мама, посмотри» до «мама, не смотри»»), 2) честное неожиданное признание, 3) резкое узнавание («если ты тоже...»), 4) интрига и повод пролистать («...про которые все чуть не забыли»), 5) конкретная живая деталь или цифра.',
+          '- Не сливай всю интригу в первой строке подписи.',
+          '- Естественно вплетай в текст подписи живые ключевые слова по теме (SEO для поиска Instagram), без спама и списков. Хэштеги не добавляй, если я сама не попросила.',
+          '',
+          'ФИНАЛЬНАЯ САМОПРОВЕРКА ПЕРЕД ОТВЕТОМ',
+          'Мысленно прочитай текст вслух. Если хотя бы одна фраза звучит как шаблонная анкета, выдуманная сценка или текст нейросети - упрости её до нормальной живой речи. Проверь, что в тексте нет ни одного длинного тире и ни одного слова из стоп-листа (в том числе «официально»).'
+        );
+        return lines.join('\n');
+      }
+
+      function renderFormatChips() {
+        document.getElementById('format-chips').innerHTML = FORMATS.map(function (f) {
+          return '<button type="button" data-fmt="' + f.id + '" class="res-tab ' +
+            (f.id === selectedFormat ? 'active' : '') + '">' + f.label + '</button>';
+        }).join('');
+        const current = FORMATS.find(function (f) { return f.id === selectedFormat; });
+        document.getElementById('gen-btn-text').textContent = 'сгенерировать: ' + (current ? current.label : '');
+      }
+
+      async function runGenerator() {
+        const topic = document.getElementById('gen-topic').value.trim();
+        if (!topic) { showToast('Напиши тему'); document.getElementById('gen-topic').focus(); return; }
+
+        const apiKey = getApiKey();
+        const errBox = document.getElementById('gen-error-box');
+        const errTitle = document.getElementById('gen-error-title');
+        const errText = document.getElementById('gen-error-text');
+
+        if (!apiKey) {
+          errTitle.textContent = '[ нужен ключ gemini ]';
+          errText.textContent = 'Открой настройки сверху, вставь свой ключ AQ... и нажми «сохранить».';
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        const useSearch = document.getElementById('toggle-web-search').checked;
+        const fmt = selectedFormat;
+        const btn = document.getElementById('btn-generate');
+        const btnText = document.getElementById('gen-btn-text');
+
+        errBox.classList.add('hidden');
+        btn.disabled = true;
+        btnText.textContent = useSearch ? 'ищу углы и пишу...' : 'пишу в твоём стиле...';
+
+        let formatPrompt = '';
+        if (fmt === 'carousel') {
+          formatPrompt = 'ФОРМАТ: КАРУСЕЛЬ INSTAGRAM (5 слайдов 3:4).\n' +
+            'Верни СТРОГО JSON:\n' +
+            '{"trendNote": "1-2 фразы какие углы по этой теме цепляют в журналах/блогах", ' +
+            '"headlines": ["5 сильных заголовков на обложку"], ' +
+            '"hooks": ["5 живых первых фраз"], ' +
+            '"slides": [{"topRight": "короткая рубрика (только на 1-м слайде, иначе пусто)", "headingBase": "начало заголовка", "headingAccent": "1-2 слова для рукописного акцента", "body": "2-4 живые строки текста", "bottomLeft": "короткая подпись снизу слева или пусто", "showArrow": true}]}';
+        } else if (fmt === 'reels') {
+          formatPrompt = 'ФОРМАТ: REELS (озвучка с паузами под музыку + текст на первые 2 секунды без звука + подпись, НИКАКОЙ «описи имущества» в озвучке!).\n' +
+            'Верни СТРОГО JSON:\n' +
+            '{"trendNote": "1-2 фразы какие приёмы по этой теме заходят в блогах", ' +
+            '"headlines": ["5 цепляющих строк поверх первых 2 секунд видео (для просмотра без звука)"], ' +
+            '"hooks": ["5 сильных голосовых хуков на первые 2 секунды"], ' +
+            '"slides": [{"topRight": "текст на экране · 0-2 сек", "headingBase": "цепляющая строка", "headingAccent": "акцент", "body": "главный хук для просмотра без звука", "bottomLeft": "", "showArrow": false}, {"topRight": "озвучка · спокойный темп", "headingBase": "текст голосом", "headingAccent": "с паузами", "body": "живая озвучка (2-2,5 слова/сек) с пометками [пауза под музыку], без перечисления предметов в кадре", "bottomLeft": "", "showArrow": false}, {"topRight": "подпись под reels", "headingBase": "текст в ленту", "headingAccent": "с seo", "body": "короткая живая подпись с естественными ключевыми словами без хэштегов", "bottomLeft": "", "showArrow": false}]}';
+        } else if (fmt === 'instagram') {
+          formatPrompt = 'ФОРМАТ: ПОСТ В INSTAGRAM (сделай 3 РАЗНЫХ живых варианта текста).\n' +
+            'Верни СТРОГО JSON:\n' +
+            '{"trendNote": "1-2 фразы какие углы по этой теме цепляют в журналах/блогах", ' +
+            '"headlines": ["5 сильных первых строк"], ' +
+            '"hooks": ["5 живых хуков"], ' +
+            '"variants": [{"label": "живая история", "text": "личный пост с конкретикой"}, {"label": "с самоиронией", "text": "наблюдательный пост с лёгкой иронией"}, {"label": "короткий", "text": "лаконичный честный пост на 3-5 строк"}]}';
+        } else if (fmt === 'threads') {
+          formatPrompt = 'ФОРМАТ: ПОСТ В THREADS (сделай 3 РАЗНЫХ варианта, КАЖДЫЙ строго до 480 знаков).\n' +
+            'Верни СТРОГО JSON:\n' +
+            '{"trendNote": "1-2 фразы что цепляет в обсуждениях по этой теме", ' +
+            '"headlines": ["5 коротких зацепок"], ' +
+            '"hooks": ["5 хлёстких первых строк"], ' +
+            '"variants": [{"label": "наблюдение", "text": "короткий пост до 480 знаков"}, {"label": "самоирония", "text": "ироничный пост до 480 знаков"}, {"label": "разговорный", "text": "тёплый честный пост до 480 знаков"}]}';
+        } else {
+          formatPrompt = 'ФОРМАТ: ПОСТ В TELEGRAM-КАНАЛ (сделай 3 РАЗНЫХ живых варианта — как заметка подруге в личном канале, без рекламного инста-тона).\n' +
+            'Верни СТРОГО JSON:\n' +
+            '{"trendNote": "1-2 фразы какие углы по этой теме интересны читателям", ' +
+            '"headlines": ["5 живых начал для поста"], ' +
+            '"hooks": ["5 зацепок"], ' +
+            '"variants": [{"label": "заметка дня", "text": "тёплый разговорный пост для Telegram"}, {"label": "мысль вслух", "text": "честное наблюдение без пафоса"}, {"label": "коротко и по делу", "text": "лаконичный пост-рекомендация"}]}';
+        }
+
+        const includeBio = document.getElementById('toggle-personal-bio').checked;
+        const sysPrompt = buildInnaVoiceGuide(includeBio) + '\n\n' +
+          (useSearch ? 'Если уместно, поищи в атмосферных журналах и блогах (Seasons, Kinfolk, The Blueprint, Афиша Daily, Cup of Jo, Substack) свежие углы по этой теме.\n' : '') +
+          formatPrompt;
+
+        try {
+          const result = await callGemini({
+            systemInstruction: { parts: [{ text: sysPrompt }] },
+            contents: [{ role: 'user', parts: [{ text: 'Тема от автора: ' + topic }] }],
+            generationConfig: { temperature: 0.55 }
+          }, apiKey, useSearch);
+
+          const parsed = parseModelJson(result.rawText);
+          lastGenerated = {
+            format: fmt,
+            topic: topic,
+            trendNote: fixDash(parsed.trendNote || ''),
+            sources: result.sources || [],
+            headlines: Array.isArray(parsed.headlines) ? parsed.headlines.map(fixDash) : [],
+            hooks: Array.isArray(parsed.hooks) ? parsed.hooks.map(fixDash) : [],
+            slides: Array.isArray(parsed.slides) ? parsed.slides.map(function (sl) {
+              return {
+                topRight: fixDash(sl.topRight || ''),
+                headingBase: fixDash(sl.headingBase || ''),
+                headingAccent: fixDash(sl.headingAccent || ''),
+                body: fixDash(sl.body || ''),
+                bottomLeft: fixDash(sl.bottomLeft || ''),
+                showArrow: Boolean(sl.showArrow)
+              };
+            }) : [],
+            variants: Array.isArray(parsed.variants) ? parsed.variants.map(function (v) {
+              return { label: fixDash(v.label || ''), text: fixDash(v.text || '') };
+            }) : []
+          };
+          activeResTab = 'main';
+          activeVariantIdx = 0;
+          renderGeneratedOutput();
+          showToast('Готово');
+        } catch (err) {
+          const msg = err && err.message ? err.message : 'ошибка сети';
+          errTitle.textContent = (msg.indexOf('503') !== -1 || msg.indexOf('429') !== -1)
+            ? '[ серверы перегружены ]'
+            : '[ ошибка gemini ]';
+          errText.textContent = (msg.indexOf('503') !== -1 || msg.indexOf('429') !== -1)
+            ? 'Модели сейчас на пике нагрузки — подожди 10 секунд и нажми ещё раз.'
+            : 'Не удалось собрать (' + msg + ').';
+          errBox.classList.remove('hidden');
+        } finally {
+          btn.disabled = false;
+          renderFormatChips();
+        }
+      }
+
+      function renderSources(containerId, sources) {
+        const el = document.getElementById(containerId);
+        if (!sources || !sources.length) { el.innerHTML = ''; return; }
+        el.innerHTML = sources.map(function (s) {
+          const label = s.title.length > 32 ? s.title.slice(0, 32) + '…' : s.title;
+          return '<a href="' + escapeHtml(s.uri) + '" target="_blank" rel="noopener noreferrer" class="text-[11px] text-[#DCA83B] underline underline-offset-2">' + escapeHtml(label) + '</a>';
+        }).join('');
+      }
+
+      function formatSlidesPlain(slides) {
+        return slides.map(function (sl, i) {
+          const head = ((sl.headingBase || '') + ' ' + (sl.headingAccent || '')).trim();
+          return (i + 1) + '. ' + head + '\n' + (sl.body || '');
+        }).join('\n\n');
+      }
+
+      function switchResTab(tab) {
+        activeResTab = tab;
+        document.getElementById('res-view-main').classList.toggle('hidden', tab !== 'main');
+        document.getElementById('res-view-hooks').classList.toggle('hidden', tab !== 'hooks');
+        document.querySelectorAll('#res-tabs .res-tab').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-res-tab') === tab);
+        });
+      }
+
+      function renderCurrentVariant() {
+        if (!lastGenerated || !lastGenerated.variants.length) return;
+        const v = lastGenerated.variants[activeVariantIdx] || lastGenerated.variants[0];
+        const fmtObj = FORMATS.find(function (f) { return f.id === lastGenerated.format; });
+        const limit = fmtObj ? fmtObj.limit : 0;
+
+        document.getElementById('variant-pills').innerHTML = lastGenerated.variants.map(function (item, idx) {
+          return '<button type="button" data-var-idx="' + idx + '" class="res-tab ' +
+            (idx === activeVariantIdx ? 'active' : '') + '">' + (idx + 1) + ' · ' + escapeHtml(item.label || ('вариант ' + (idx + 1))) + '</button>';
+        }).join('');
+
+        document.getElementById('variant-title').textContent = 'ВАРИАНТ ' + (activeVariantIdx + 1) + ' · ' + String(v.label || '').toUpperCase();
+        const txt = String(v.text || '').trim();
+        document.getElementById('variant-text').textContent = txt;
+        const countEl = document.getElementById('variant-char-count');
+        countEl.textContent = limit ? (txt.length + ' / ' + limit) : (txt.length + ' зн.');
+        countEl.style.color = (limit && txt.length > limit) ? '#E57357' : 'rgba(246, 229, 200, 0.45)';
+      }
+
+      function renderGeneratedOutput() {
+        const out = document.getElementById('gen-output');
+        if (!lastGenerated) { out.classList.add('hidden'); return; }
+        out.classList.remove('hidden');
+
+        const isSlidesFormat = lastGenerated.format === 'carousel' || lastGenerated.format === 'reels';
+        const fmtObj = FORMATS.find(function (f) { return f.id === lastGenerated.format; });
+        document.getElementById('tab-main-btn').textContent = fmtObj ? fmtObj.label : 'результат';
+
+        document.getElementById('main-slides-wrap').classList.toggle('hidden', !isSlidesFormat);
+        document.getElementById('main-variants-wrap').classList.toggle('hidden', isSlidesFormat);
+
+        if (isSlidesFormat) {
+          document.getElementById('slides-section-label').textContent =
+            lastGenerated.format === 'reels' ? 'СЦЕНАРИЙ REELS' : 'СЛАЙДЫ КАРУСЕЛИ · 3:4';
+          document.getElementById('gen-slides-cards').innerHTML = lastGenerated.slides.map(function (sl, i) {
+            return '<div class="inna-slide-card space-y-3">' +
+              '<div class="flex items-center justify-between text-[10px] tracking-[0.22em] text-[#F6E5C8]/45 uppercase">' +
+                '<span>INNA.BRY</span>' +
+                '<div class="flex items-center gap-3">' +
+                  '<span>' + escapeHtml(sl.topRight || ('0' + (i + 1))) + '</span>' +
+                  '<button type="button" data-copy-slide="' + i + '" class="text-[#DCA83B] lowercase tracking-normal text-[11px] bg-transparent border-0 cursor-pointer p-0">копир.</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="pt-1">' +
+                '<span class="slide-heading-base">' + escapeHtml(sl.headingBase || '') + '</span>' +
+                (sl.headingAccent ? '<span class="slide-heading-accent">' + escapeHtml(sl.headingAccent) + '</span>' : '') +
+              '</div>' +
+              '<div class="text-[13.5px] leading-[1.52] text-[#F6E5C8]/90 whitespace-pre-wrap">' + escapeHtml(sl.body || '') + '</div>' +
+              ((sl.bottomLeft || sl.showArrow)
+                ? '<div class="flex items-center justify-between pt-1.5 text-[11.5px] text-[#F6E5C8]/60">' +
+                    '<span>' + escapeHtml(sl.bottomLeft || '') + '</span>' +
+                    '<span>' + (sl.showArrow ? 'листай →' : '') + '</span>' +
+                  '</div>'
+                : '') +
+            '</div>';
+          }).join('');
+        } else {
+          renderCurrentVariant();
+        }
+
+        const trendBox = document.getElementById('gen-trend-box');
+        if (lastGenerated.trendNote) {
+          trendBox.classList.remove('hidden');
+          document.getElementById('gen-trend-text').textContent = lastGenerated.trendNote;
+          renderSources('gen-sources-list', lastGenerated.sources);
+        } else {
+          trendBox.classList.add('hidden');
+        }
+
+        document.getElementById('gen-headlines-list').innerHTML = lastGenerated.headlines.map(function (h, i) {
+          return '<button type="button" data-copy-val="' + escapeHtml(h) + '" class="w-full text-left p-2.5 rounded-xl bg-[#120B08] border border-[#F6E5C8]/10 hover:border-[#DCA83B] text-[13.5px] text-[#F6E5C8] leading-snug cursor-pointer transition">' +
+            '<span class="text-[#DCA83B] text-xs mr-1.5">[ 0' + (i + 1) + ' ]</span>' + escapeHtml(h) + '</button>';
+        }).join('');
+
+        document.getElementById('gen-hooks-list').innerHTML = lastGenerated.hooks.map(function (h) {
+          return '<button type="button" data-copy-val="' + escapeHtml(h) + '" class="w-full text-left p-2.5 rounded-xl bg-[#120B08] border border-[#F6E5C8]/10 hover:border-[#DCA83B] text-[13.5px] text-[#F6E5C8]/90 leading-snug cursor-pointer transition">' +
+            escapeHtml(h) + '</button>';
+        }).join('');
+
+        switchResTab(activeResTab);
+      }
+
+      // --- MODE B: MAGAZINES & BLOGS ---
+      async function runTrendSearch() {
+        const apiKey = getApiKey();
+        const errBox = document.getElementById('trend-error-box');
+        if (!apiKey) {
+          errBox.textContent = 'Сначала вставь ключ Gemini в настройках сверху.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        const q = document.getElementById('trend-query').value.trim() || 'декабрь дома, зимнее кино, новогодние традиции';
+        const btn = document.getElementById('btn-find-trends');
+        const btnText = document.getElementById('trend-btn-text');
+
+        errBox.classList.add('hidden');
+        btn.disabled = true;
+        btnText.textContent = 'читаю журналы и блоги...';
+
+        const sysPrompt = buildInnaVoiceGuide() + '\n\n' +
+          'Используй Google Search, чтобы найти реальные статьи, эссе и колонки в атмосферных журналах и блогах (Seasons of Life, Kinfolk, The Blueprint, Афиша Daily, Т—Ж, Cup of Jo, Substack) по теме пользователя.\n' +
+          'Проанализируй, что именно они пишут, и предложи небанальные идеи без штампов.\n' +
+          'Верни СТРОГО JSON:\n' +
+          '{"summary": "3 коротких вывода: о чём сейчас пишут журналы и блоги по этой теме", ' +
+          '"posts": [{"title": "сильный заголовок", "sourceNote": "откуда вдохновение (журнал/блог/формат)", "seed": "суть идеи в 1-2 предложениях"}], ' +
+          '"reels": [{"title": "идея Reels", "sourceNote": "откуда заход", "hook": "живая первая фраза", "visual": "простой бытовой кадр"}]}';
+
+        try {
+          const result = await callGemini({
+            systemInstruction: { parts: [{ text: sysPrompt }] },
+            contents: [{ role: 'user', parts: [{ text: 'Поищи в атмосферных журналах и блогах материалы по теме: «' + q + '». Дай разбор + 3 идеи постов/каруселей + 3 идеи Reels.' }] }],
+            generationConfig: { temperature: 0.8 }
+          }, apiKey, true);
+
+          const parsed = parseModelJson(result.rawText);
+          lastTrends = {
+            summary: parsed.summary || '',
+            sources: result.sources || [],
+            posts: Array.isArray(parsed.posts) ? parsed.posts : [],
+            reels: Array.isArray(parsed.reels) ? parsed.reels : []
+          };
+          renderTrendsOutput();
+          showToast('Разбор готов');
+        } catch (err) {
+          const msg = err && err.message ? err.message : 'ошибка сети';
+          errBox.textContent = (msg.indexOf('503') !== -1 || msg.indexOf('429') !== -1)
+            ? 'Модели временно перегружены — попробуй ещё раз через 10 секунд.'
+            : 'Не удалось разобрать (' + msg + ').';
+          errBox.classList.remove('hidden');
+        } finally {
+          btn.disabled = false;
+          btnText.textContent = 'разобрать блоги и дать идеи';
+        }
+      }
+
+      function renderTrendsOutput() {
+        const out = document.getElementById('trend-output');
+        if (!lastTrends) { out.classList.add('hidden'); return; }
+        out.classList.remove('hidden');
+
+        document.getElementById('trend-summary-text').textContent = lastTrends.summary;
+        renderSources('trend-sources-list', lastTrends.sources);
+
+        document.getElementById('trend-posts-list').innerHTML = lastTrends.posts.map(function (p, i) {
+          return '<div class="card-surface p-3.5 space-y-1.5">' +
+            (p.sourceNote ? '<div class="text-[11px] text-[#DCA83B]">[ ' + escapeHtml(p.sourceNote) + ' ]</div>' : '') +
+            '<div class="text-[15px] text-[#FFAF46] leading-snug">' + escapeHtml(p.title || '') + '</div>' +
+            '<div class="text-xs text-[#F6E5C8]/85 leading-relaxed">' + escapeHtml(p.seed || '') + '</div>' +
+            '<div class="flex gap-4 pt-1.5">' +
+              '<button type="button" data-use-trend-post="' + i + '" class="text-xs text-[#FFAF46] bg-transparent border-0 cursor-pointer p-0">в генератор →</button>' +
+              '<button type="button" data-save-trend-post="' + i + '" class="text-xs text-[#DCA83B] bg-transparent border-0 cursor-pointer p-0">в копилку</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        document.getElementById('trend-reels-list').innerHTML = lastTrends.reels.map(function (r, i) {
+          return '<div class="card-surface p-3.5 space-y-1.5">' +
+            (r.sourceNote ? '<div class="text-[11px] text-[#DCA83B]">[ ' + escapeHtml(r.sourceNote) + ' ]</div>' : '') +
+            '<div class="text-[15px] text-[#FFAF46] leading-snug">' + escapeHtml(r.title || '') + '</div>' +
+            '<div class="text-xs text-[#F6E5C8]/88"><span class="text-[#DCA83B]">хук:</span> ' + escapeHtml(r.hook || '') + '</div>' +
+            '<div class="text-xs text-[#F6E5C8]/65"><span class="text-[#B75B29]">кадр:</span> ' + escapeHtml(r.visual || '') + '</div>' +
+            '<div class="flex gap-4 pt-1.5">' +
+              '<button type="button" data-use-trend-reel="' + i + '" class="text-xs text-[#FFAF46] bg-transparent border-0 cursor-pointer p-0">в генератор →</button>' +
+              '<button type="button" data-save-trend-reel="' + i + '" class="text-xs text-[#DCA83B] bg-transparent border-0 cursor-pointer p-0">в копилку</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      // --- TAB 2: SAVED ---
+      function renderSaved() {
+        document.getElementById('saved-filters').innerHTML = SAVED_FILTERS.map(function (f) {
+          return '<button type="button" data-saved-filter="' + f + '" class="res-tab ' +
+            (f === activeSavedFilter ? 'active' : '') + '">' + f + '</button>';
+        }).join('');
+
+        const listEl = document.getElementById('saved-list');
+        const panelEl = document.getElementById('draft-editor-panel');
+        if (currentDraftId) {
+          listEl.classList.add('hidden');
+          panelEl.classList.remove('hidden');
+          return;
+        }
+        panelEl.classList.add('hidden');
+        listEl.classList.remove('hidden');
+
+        const filtered = state.drafts.filter(function (d) {
+          return activeSavedFilter === 'все' || d.status === activeSavedFilter;
+        });
+
+        if (!filtered.length) {
+          listEl.innerHTML = '<div class="card-surface p-6 text-center text-xs text-[#F6E5C8]/45">Пока пусто — сохраняй идеи сверху или из генератора.</div>';
+          return;
+        }
+
+        listEl.innerHTML = filtered.map(function (d) {
+          const preview = (d.body || d.ig || d.carousel || d.hook || '').slice(0, 80);
+          return '<div class="card-surface p-3.5 flex items-start justify-between gap-2">' +
+            '<button type="button" data-open-draft="' + d.id + '" class="text-left flex-1 bg-transparent border-0 p-0 cursor-pointer min-w-0">' +
+              '<div class="flex items-center gap-2 text-[11px]">' +
+                '<span class="text-[#DCA83B]">[ ' + escapeHtml(d.formatLabel || d.status || 'идея') + ' ]</span>' +
+                '<span class="text-[#F6E5C8]/45">' + escapeHtml(d.status || 'идея') + '</span>' +
+              '</div>' +
+              '<div class="text-[14.5px] text-[#FFAF46] mt-0.5 truncate">' + escapeHtml(d.title) + '</div>' +
+              (preview ? '<div class="text-xs text-[#F6E5C8]/60 mt-0.5 line-clamp-2">' + escapeHtml(preview) + '</div>' : '') +
+            '</button>' +
+            '<button type="button" data-send-to-gen="' + d.id + '" class="text-[11px] text-[#DCA83B] bg-transparent border-0 cursor-pointer shrink-0 pt-1">в генератор →</button>' +
+          '</div>';
+        }).join('');
+      }
+
+      function openDraftEditor(id) {
+        const d = state.drafts.find(function (x) { return x.id === id; });
+        if (!d) return;
+        currentDraftId = id;
+        document.getElementById('ed-title').value = d.title || '';
+        document.getElementById('ed-format').value = d.formatLabel || 'карусель';
+        document.getElementById('ed-status').value = d.status || 'черновик';
+        document.getElementById('ed-hook').value = d.hook || '';
+        document.getElementById('ed-body').value = d.body || d.ig || d.carousel || d.threads || '';
+        document.getElementById('ed-body-counter').textContent = document.getElementById('ed-body').value.length + ' зн.';
+        renderSaved();
+      }
+
+      function persistCurrentDraft(notify) {
+        if (!currentDraftId) return;
+        const idx = state.drafts.findIndex(function (d) { return d.id === currentDraftId; });
+        if (idx === -1) return;
+        state.drafts[idx] = {
+          id: currentDraftId,
+          title: document.getElementById('ed-title').value.trim() || 'Без названия',
+          formatLabel: document.getElementById('ed-format').value,
+          status: document.getElementById('ed-status').value,
+          hook: document.getElementById('ed-hook').value,
+          body: document.getElementById('ed-body').value,
+          updatedAt: Date.now()
+        };
+        saveState();
+        if (notify) showToast('Сохранено');
+      }
+
+      function switchMainTab(tab) {
+        document.getElementById('view-studio').classList.toggle('hidden', tab !== 'studio');
+        document.getElementById('view-saved').classList.toggle('hidden', tab !== 'saved');
+        document.querySelectorAll('.nav-btn').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-tab') === tab);
+        });
+        if (tab === 'saved') renderSaved();
+      }
+
+      function switchStudioMode(mode) {
+        document.getElementById('panel-topic').classList.toggle('hidden', mode !== 'topic');
+        document.getElementById('panel-trends').classList.toggle('hidden', mode !== 'trends');
+        document.getElementById('mode-topic-btn').classList.toggle('active', mode === 'topic');
+        document.getElementById('mode-trends-btn').classList.toggle('active', mode === 'trends');
+      }
+
+      // --- Listeners ---
+      document.querySelectorAll('.nav-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () { switchMainTab(btn.getAttribute('data-tab')); });
+      });
+
+      document.getElementById('mode-topic-btn').addEventListener('click', function () { switchStudioMode('topic'); });
+      document.getElementById('mode-trends-btn').addEventListener('click', function () { switchStudioMode('trends'); });
+
+      document.getElementById('format-chips').addEventListener('click', function (e) {
+        const btn = e.target.closest('[data-fmt]');
+        if (!btn) return;
+        selectedFormat = btn.getAttribute('data-fmt');
+        renderFormatChips();
+      });
+
+      document.getElementById('btn-generate').addEventListener('click', runGenerator);
+      document.getElementById('btn-find-trends').addEventListener('click', runTrendSearch);
+
+      document.getElementById('res-tabs').addEventListener('click', function (e) {
+        const btn = e.target.closest('[data-res-tab]');
+        if (btn) switchResTab(btn.getAttribute('data-res-tab'));
+      });
+
+      document.getElementById('variant-pills').addEventListener('click', function (e) {
+        const btn = e.target.closest('[data-var-idx]');
+        if (!btn) return;
+        activeVariantIdx = Number(btn.getAttribute('data-var-idx')) || 0;
+        renderCurrentVariant();
+      });
+
+      document.getElementById('btn-copy-variant').addEventListener('click', function () {
+        if (lastGenerated && lastGenerated.variants[activeVariantIdx]) {
+          copyText(lastGenerated.variants[activeVariantIdx].text);
+        }
+      });
+
+      document.getElementById('gen-slides-cards').addEventListener('click', function (e) {
+        const btn = e.target.closest('[data-copy-slide]');
+        if (!btn || !lastGenerated) return;
+        const sl = lastGenerated.slides[Number(btn.getAttribute('data-copy-slide'))];
+        if (sl) {
+          const head = ((sl.headingBase || '') + ' ' + (sl.headingAccent || '')).trim();
+          copyText(head + '\n\n' + (sl.body || ''));
+        }
+      });
+
+      document.getElementById('res-view-hooks').addEventListener('click', function (e) {
+        const btn = e.target.closest('[data-copy-val]');
+        if (btn) copyText(btn.getAttribute('data-copy-val'));
+      });
+
+      document.getElementById('btn-sharper-headlines').addEventListener('click', async function () {
+        if (!lastGenerated) return;
+        const apiKey = getApiKey();
+        if (!apiKey) { showToast('Нужен ключ Gemini'); return; }
+        const btn = document.getElementById('btn-sharper-headlines');
+        btn.disabled = true;
+        btn.textContent = 'ищу острее...';
+        try {
+          const prevList = (lastGenerated.headlines || []).join(' | ');
+          const sys = buildInnaVoiceGuide(false) + '\n\n' +
+            'Сделай 5 НОВЫХ, максимально цепляющих ХУКОВЫХ заголовков для обложки/старта, которые с первых слов останавливают скролл.\n' +
+            'Никакой преснятины вроде «Честный разговор о...» или «Моё личное...». Только острый контраст, парадокс, точное узнавание, интрига или ироничное признание — коротко (до 9 слов каждый), живо, с коротким тире «-».\n' +
+            'Верни СТРОГО JSON: {"headlines": ["5 новых сильных хуковых заголовков"]}';
+          const res = await callGemini({
+            systemInstruction: { parts: [{ text: sys }] },
+            contents: [{ role: 'user', parts: [{ text: 'Тема: ' + lastGenerated.topic + '\nНе повторяй прошлые заголовки: ' + prevList }] }],
+            generationConfig: { temperature: 0.72 }
+          }, apiKey, false);
+          const parsed = parseModelJson(res.rawText);
+          if (Array.isArray(parsed.headlines) && parsed.headlines.length) {
+            lastGenerated.headlines = parsed.headlines.map(fixDash);
+            renderGeneratedOutput();
+            showToast('Заголовки обновлены');
+          }
+        } catch (err) {
+          showToast('Не удалось обновить, попробуй ещё раз');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'ещё острее ↻';
+        }
+      });
+
+      document.getElementById('btn-copy-all-slides').addEventListener('click', function () {
+        if (lastGenerated) copyText(formatSlidesPlain(lastGenerated.slides));
+      });
+
+      document.querySelectorAll('.copy-input-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const el = document.getElementById(btn.getAttribute('data-copy-input'));
+          if (el) copyText(el.value);
+        });
+      });
+
+      document.getElementById('btn-save-generated').addEventListener('click', function () {
+        if (!lastGenerated) return;
+        const isSlides = lastGenerated.format === 'carousel' || lastGenerated.format === 'reels';
+        const bodyText = isSlides
+          ? formatSlidesPlain(lastGenerated.slides)
+          : ((lastGenerated.variants[activeVariantIdx] && lastGenerated.variants[activeVariantIdx].text) || '');
+        const fmtMap = { carousel: 'карусель', reels: 'рилз', instagram: 'инстаграм', threads: 'тредс', telegram: 'телеграм' };
+        state.drafts.unshift({
+          id: 'draft-' + Date.now(),
+          title: (lastGenerated.headlines[0] || lastGenerated.topic).slice(0, 70),
+          formatLabel: fmtMap[lastGenerated.format] || 'карусель',
+          status: 'черновик',
+          hook: lastGenerated.hooks[0] || '',
+          body: bodyText,
+          updatedAt: Date.now()
+        });
+        saveState();
+        showToast('Сохранено в копилку');
+      });
+
+      document.getElementById('trend-posts-list').addEventListener('click', function (e) {
+        const useBtn = e.target.closest('[data-use-trend-post]');
+        const saveBtn = e.target.closest('[data-save-trend-post]');
+        if (useBtn && lastTrends) {
+          const p = lastTrends.posts[Number(useBtn.getAttribute('data-use-trend-post'))];
+          if (p) {
+            document.getElementById('gen-topic').value = (p.title || '') + (p.seed ? ' — ' + p.seed : '');
+            selectedFormat = 'carousel';
+            renderFormatChips();
+            switchStudioMode('topic');
+            showToast('Тема в генераторе');
+          }
+        }
+        if (saveBtn && lastTrends) {
+          const p = lastTrends.posts[Number(saveBtn.getAttribute('data-save-trend-post'))];
+          if (p) {
+            state.drafts.unshift({
+              id: 'draft-' + Date.now(),
+              title: p.title || 'Идея поста',
+              formatLabel: 'карусель',
+              status: 'идея',
+              hook: p.title || '',
+              body: p.seed || '',
+              updatedAt: Date.now()
+            });
+            saveState();
+            showToast('Идея в копилке');
+          }
+        }
+      });
+
+      document.getElementById('trend-reels-list').addEventListener('click', function (e) {
+        const useBtn = e.target.closest('[data-use-trend-reel]');
+        const saveBtn = e.target.closest('[data-save-trend-reel]');
+        if (useBtn && lastTrends) {
+          const r = lastTrends.reels[Number(useBtn.getAttribute('data-use-trend-reel'))];
+          if (r) {
+            document.getElementById('gen-topic').value = (r.title || '') + '. Хук: ' + (r.hook || '') + '. Кадр: ' + (r.visual || '');
+            selectedFormat = 'reels';
+            renderFormatChips();
+            switchStudioMode('topic');
+            showToast('Идея Reels в генераторе');
+          }
+        }
+        if (saveBtn && lastTrends) {
+          const r = lastTrends.reels[Number(saveBtn.getAttribute('data-save-trend-reel'))];
+          if (r) {
+            state.drafts.unshift({
+              id: 'draft-' + Date.now(),
+              title: r.title || 'Идея Reels',
+              formatLabel: 'рилз',
+              status: 'идея',
+              hook: r.hook || '',
+              body: r.visual || '',
+              updatedAt: Date.now()
+            });
+            saveState();
+            showToast('Идея Reels в копилке');
+          }
+        }
+      });
+
+      // Saved listeners
+      document.getElementById('btn-add-quick-idea').addEventListener('click', function () {
+        const input = document.getElementById('quick-idea-input');
+        const val = input.value.trim();
+        if (!val) { showToast('Напиши идею'); return; }
+        state.drafts.unshift({
+          id: 'draft-' + Date.now(),
+          title: val,
+          formatLabel: 'карусель',
+          status: 'идея',
+          hook: '',
+          body: '',
+          updatedAt: Date.now()
+        });
+        saveState();
+        input.value = '';
+        renderSaved();
+        showToast('Сохранено');
+      });
+
+      document.getElementById('saved-filters').addEventListener('click', function (e) {
+        const btn = e.target.closest('[data-saved-filter]');
+        if (btn) { activeSavedFilter = btn.getAttribute('data-saved-filter'); renderSaved(); }
+      });
+
+      document.getElementById('saved-list').addEventListener('click', function (e) {
+        const openBtn = e.target.closest('[data-open-draft]');
+        if (openBtn) { openDraftEditor(openBtn.getAttribute('data-open-draft')); return; }
+        const genBtn = e.target.closest('[data-send-to-gen]');
+        if (genBtn) {
+          const d = state.drafts.find(function (x) { return x.id === genBtn.getAttribute('data-send-to-gen'); });
+          if (d) {
+            document.getElementById('gen-topic').value = d.title + (d.body ? ' — ' + d.body : '');
+            switchMainTab('studio');
+            switchStudioMode('topic');
+            showToast('Перенесено в генератор');
+          }
+        }
+      });
+
+      document.getElementById('btn-back-saved').addEventListener('click', function () {
+        persistCurrentDraft(false);
+        currentDraftId = null;
+        renderSaved();
+      });
+
+      document.getElementById('btn-save-draft-now').addEventListener('click', function () { persistCurrentDraft(true); });
+
+      document.getElementById('btn-delete-draft').addEventListener('click', function () {
+        if (!currentDraftId) return;
+        const idToDel = currentDraftId;
+        openConfirm('Удалить из копилки?', function () {
+          state.drafts = state.drafts.filter(function (d) { return d.id !== idToDel; });
+          currentDraftId = null;
+          saveState();
+          renderSaved();
+          showToast('Удалено');
+        });
+      });
+
+      ['ed-title', 'ed-format', 'ed-status', 'ed-hook', 'ed-body'].forEach(function (id) {
+        document.getElementById(id).addEventListener('input', function () {
+          document.getElementById('ed-body-counter').textContent = document.getElementById('ed-body').value.length + ' зн.';
+          persistCurrentDraft(false);
+        });
+      });
+
+      // Settings listeners
+      function openSettings() {
+        document.getElementById('input-api-key').value = getApiKey();
+        document.getElementById('api-test-result').classList.add('hidden');
+        document.getElementById('settings-modal').classList.remove('hidden');
+      }
+
+      document.getElementById('btn-open-settings').addEventListener('click', openSettings);
+      document.getElementById('btn-api-badge').addEventListener('click', openSettings);
+      document.getElementById('btn-error-settings').addEventListener('click', openSettings);
+      document.getElementById('btn-close-settings').addEventListener('click', function () {
+        document.getElementById('settings-modal').classList.add('hidden');
+      });
+
+      document.getElementById('btn-save-api-key').addEventListener('click', function () {
+        const saved = setApiKey(document.getElementById('input-api-key').value);
+        document.getElementById('input-api-key').value = saved;
+        document.getElementById('settings-modal').classList.add('hidden');
+        showToast(saved ? 'Ключ сохранён' : 'Ключ очищен');
+      });
+
+      document.getElementById('btn-test-api-key').addEventListener('click', async function () {
+        const resEl = document.getElementById('api-test-result');
+        const key = setApiKey(document.getElementById('input-api-key').value);
+        document.getElementById('input-api-key').value = key;
+        if (!key) {
+          resEl.textContent = 'Сначала вставь ключ.';
+          resEl.style.color = '#E57357';
+          resEl.classList.remove('hidden');
+          return;
+        }
+        resEl.textContent = 'Проверяю связь с Gemini...';
+        resEl.style.color = '#DCA83B';
+        resEl.classList.remove('hidden');
+        try {
+          await callGemini({ contents: [{ role: 'user', parts: [{ text: 'Ответь одним словом: ок' }] }] }, key, false);
+          resEl.textContent = 'Ключ работает!';
+          resEl.style.color = '#7BC47F';
+        } catch (err) {
+          resEl.textContent = 'Не сработало: ' + (err && err.message ? err.message : 'ошибка сети');
+          resEl.style.color = '#E57357';
+        }
+      });
+
+      document.getElementById('btn-clear-api-key').addEventListener('click', function () {
+        document.getElementById('input-api-key').value = '';
+        document.getElementById('api-test-result').classList.add('hidden');
+        setApiKey('');
+        showToast('Ключ удалён');
+      });
+
+      document.getElementById('btn-export-json').addEventListener('click', function () {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'inna-bry-studio-' + new Date().toISOString().slice(0, 10) + '.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Бэкап скачан');
+      });
+
+      document.getElementById('input-import-json').addEventListener('change', function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function () {
+          try {
+            const parsed = JSON.parse(String(reader.result || ''));
+            if (Array.isArray(parsed.drafts)) {
+              state = { drafts: parsed.drafts };
+              saveState();
+              renderSaved();
+              document.getElementById('settings-modal').classList.add('hidden');
+              showToast('Бэкап загружен');
+            } else {
+              showToast('Неверный формат файла');
+            }
+          } catch (err) { showToast('Ошибка чтения файла'); }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('btn-confirm-cancel').addEventListener('click', closeConfirm);
+      document.getElementById('btn-confirm-ok').addEventListener('click', function () {
+        const fn = confirmCallback;
+        closeConfirm();
+        if (fn) fn();
+      });
+
+      // Init
+      renderFormatChips();
+      updateApiBadge();
+      renderSaved();
+    })();
+  </script>
+</body>
+</html>
