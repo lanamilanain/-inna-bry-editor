@@ -629,7 +629,7 @@
       const STORAGE_KEY = 'inna_bry_studio_v1';
       const API_KEY_STORAGE = 'inna_bry_gemini_key_v1';
       const GROQ_KEY_STORAGE = 'inna_bry_groq_key_v1';
-      const PROVIDER_STORAGE = 'inna_bry_ai_provider_v1';
+      const PROVIDER_STORAGE = 'inna_bry_ai_provider_v2';
       const SAVED_FILTERS = ['все', 'идея', 'черновик', 'готово', 'вышло'];
 
       const FORMATS = [
@@ -702,7 +702,7 @@
         return clean;
       }
       function getProvider() {
-        try { return localStorage.getItem(PROVIDER_STORAGE) || 'groq'; } catch (e) { return 'groq'; }
+        try { return localStorage.getItem(PROVIDER_STORAGE) || 'gemini'; } catch (e) { return 'groq'; }
       }
       function setProvider(val) {
         const provider = val === 'gemini' ? 'gemini' : 'groq';
