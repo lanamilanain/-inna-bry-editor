@@ -749,11 +749,15 @@
       }
 
       async function callGemini(bodyObj, apiKey, useSearch) {
-        const models = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.6-flash'];
+        const models = ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash'];
         let lastErr = null;
 
         for (let i = 0; i < models.length; i++) {
           const payload = JSON.parse(JSON.stringify(bodyObj));
+          if (models[i] !== 'gemini-3.5-flash-lite') {
+            payload.generationConfig = payload.generationConfig || {};
+            payload.generationConfig.thinkingConfig = { thinkingLevel: 'low' };
+          }
           if (useSearch) {
             payload.tools = [{ google_search: {} }];
             if (payload.generationConfig) delete payload.generationConfig.responseMimeType;
@@ -978,9 +982,11 @@
           errTitle.textContent = (msg.indexOf('503') !== -1 || msg.indexOf('429') !== -1)
             ? '[ серверы перегружены ]'
             : '[ ошибка gemini ]';
-          errText.textContent = (msg.indexOf('503') !== -1 || msg.indexOf('429') !== -1)
-            ? 'Модели сейчас на пике нагрузки — подожди 10 секунд и нажми ещё раз.'
-            : 'Не удалось собрать (' + msg + ').';
+          errText.textContent = msg.indexOf('429') !== -1
+            ? 'Google ограничил запрос по квоте или частоте обращений. Проверь лимиты Gemini API. Подробности: ' + msg
+            : (msg.indexOf('503') !== -1
+              ? 'Сервер Gemini сейчас перегружен. Это не ошибка сайта. Попробуй позже. Подробности: ' + msg
+              : 'Не удалось собрать. Подробности: ' + msg);
           errBox.classList.remove('hidden');
         } finally {
           btn.disabled = false;
@@ -1139,9 +1145,11 @@
           showToast('Разбор готов');
         } catch (err) {
           const msg = err && err.message ? err.message : 'ошибка сети';
-          errBox.textContent = (msg.indexOf('503') !== -1 || msg.indexOf('429') !== -1)
-            ? 'Модели временно перегружены — попробуй ещё раз через 10 секунд.'
-            : 'Не удалось разобрать (' + msg + ').';
+          errBox.textContent = msg.indexOf('429') !== -1
+            ? 'Google ограничил запрос по квоте или частоте обращений. Проверь лимиты Gemini API и Search grounding в AI Studio. Подробности: ' + msg
+            : (msg.indexOf('503') !== -1
+              ? 'Сервер Gemini сейчас перегружен. Это не ошибка сайта. Попробуй позже. Подробности: ' + msg
+              : 'Не удалось разобрать. Подробности: ' + msg);
           errBox.classList.remove('hidden');
         } finally {
           btn.disabled = false;
