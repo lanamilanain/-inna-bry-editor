@@ -763,19 +763,16 @@
       }
 
       async function callGemini(bodyObj, apiKey, useSearch) {
-        // Для длинных русскоязычных постов и поиска Google нужно больше времени,
-        // поэтому не обрываем запрос через 22-25 секунд.
+        // Не держим пользователя по несколько минут: один быстрый запрос и
+        // максимум один резервный. Поиск получает меньше времени, чем генерация.
         const attempts = useSearch
           ? [
-              { model: 'gemini-3.8-flash', search: true, timeout: 60000 },
-              { model: 'gemini-3.8-flash', search: false, timeout: 60000 },
-              { model: 'gemini-flash-latest', search: false, timeout: 60000 },
-              { model: 'gemini-3.5-flash-lite', search: false, timeout: 45000 }
+              { model: 'gemini-3.8-flash', search: true, timeout: 18000 },
+              { model: 'gemini-3.8-flash', search: false, timeout: 25000 }
             ]
           : [
-              { model: 'gemini-3.8-flash', search: false, timeout: 60000 },
-              { model: 'gemini-flash-latest', search: false, timeout: 60000 },
-              { model: 'gemini-3.5-flash-lite', search: false, timeout: 45000 }
+              { model: 'gemini-3.8-flash', search: false, timeout: 25000 },
+              { model: 'gemini-flash-latest', search: false, timeout: 20000 }
             ];
 
         let lastErr = null;
@@ -784,6 +781,7 @@
           const payload = JSON.parse(JSON.stringify(bodyObj));
           if (payload.generationConfig) {
             delete payload.generationConfig.temperature;
+            payload.generationConfig.maxOutputTokens = 4096;
           }
           if (att.search) {
             payload.tools = [{ google_search: {} }];
@@ -822,7 +820,13 @@
             lastErr = new Error('Пустой ответ модели');
           } catch (err) {
             if (err && (err.status === 401 || err.status === 403)) throw err;
-            lastErr = err && err.name === 'AbortError' ? new Error('Таймаут ответа от ' + att.model) : err;
+            if (err && err.name === 'AbortError') {
+              lastErr = new Error('Таймаут ' + att.model + ' (' + Math.round(att.timeout / 1000) + ' сек.)');
+              continue;
+            }
+            // Ошибка загрузки/соединения не исправляется сменой модели.
+            // Не запускаем ещё один такой же долгий запрос.
+            throw new Error('Не удалось соединиться с Gemini API (Load failed). Проверь интернет и ограничения API-ключа для сайта lanamilanain.github.io.');
           }
         }
         throw lastErr || new Error('Нет ответа от Gemini API');
