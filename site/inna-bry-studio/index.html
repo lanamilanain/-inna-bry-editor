@@ -804,7 +804,7 @@
         }
       }
 
-      async function callGroq(bodyObj, apiKey) {
+      async function callGroq(bodyObj, apiKey, useSearch) {
         const systemText = bodyObj.systemInstruction && bodyObj.systemInstruction.parts
           ? bodyObj.systemInstruction.parts.map(function (p) { return p.text || ''; }).join('\\n')
           : '';
@@ -814,18 +814,25 @@
           const content = (item.parts || []).map(function (p) { return p.text || ''; }).join('\\n');
           messages.push({ role: item.role === 'model' ? 'assistant' : 'user', content: content });
         });
+        const payload = {
+          model: 'openai/gpt-oss-20b',
+          messages: messages,
+          max_completion_tokens: useSearch ? 4096 : 4096,
+          reasoning_effort: 'low',
+          reasoning_format: 'hidden'
+        };
+        if (useSearch) {
+          // Browser Search is a built-in Groq tool; structured response_format is not supported with it.
+          payload.tools = [{ type: 'browser_search' }];
+          payload.tool_choice = 'required';
+        } else {
+          payload.response_format = { type: 'json_object' };
+        }
         const response = await fetchWithTimeout('https://api.groq.com/openai/v1/chat/completions', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
-          body: JSON.stringify({
-            model: 'openai/gpt-oss-20b',
-            messages: messages,
-            response_format: { type: 'json_object' },
-            max_completion_tokens: 4096,
-            reasoning_effort: 'low',
-            reasoning_format: 'hidden'
-          })
-        }, 30000);
+          body: JSON.stringify(payload)
+        }, useSearch ? 60000 : 30000);
         const responseText = await response.text();
         let data = null;
         try { data = JSON.parse(responseText); } catch (e) {}
@@ -1220,10 +1227,13 @@
 
       // --- MODE B: MAGAZINES & BLOGS ---
       async function runTrendSearch() {
-        const apiKey = getApiKey();
+        const provider = getProvider();
+        const apiKey = provider === 'groq' ? getGroqApiKey() : getApiKey();
         const errBox = document.getElementById('trend-error-box');
         if (!apiKey) {
-          errBox.textContent = 'Сначала вставь ключ Gemini в настройках сверху.';
+          errBox.textContent = provider === 'groq'
+            ? 'Сначала вставь ключ Groq в настройках сверху.'
+            : 'Сначала вставь ключ Gemini в настройках сверху.';
           errBox.classList.remove('hidden');
           return;
         }
@@ -1245,11 +1255,14 @@
           '"reels": [{"title": "идея Reels", "sourceNote": "откуда заход", "hook": "живая первая фраза", "visual": "простой бытовой кадр"}]}';
 
         try {
-          const result = await callGemini({
+          const requestBody = {
             systemInstruction: { parts: [{ text: sysPrompt }] },
-            contents: [{ role: 'user', parts: [{ text: 'Поищи в атмосферных журналах и блогах материалы по теме: «' + q + '». Дай разбор + 3 идеи постов/каруселей + 3 идеи Reels.' }] }],
+            contents: [{ role: 'user', parts: [{ text: 'Поищи в атмосферных журналах и блогах материалы по теме: «' + q + '». Дай разбор + 3 идеи постов/каруселей + 3 идеи Reels. В JSON добавь массив sources с названием и URL найденных публикаций.' }] }],
             generationConfig: { temperature: 0.8 }
-          }, apiKey, true);
+          };
+          const result = provider === 'groq'
+            ? await callGroq(requestBody, apiKey, true)
+            : await callGemini(requestBody, apiKey, true);
 
           const parsed = parseModelJson(result.rawText);
           lastTrends = {
@@ -1262,9 +1275,7 @@
           showToast('Разбор готов');
         } catch (err) {
           const msg = err && err.message ? err.message : 'ошибка сети';
-          errBox.textContent = (msg.indexOf('503') !== -1 || msg.indexOf('429') !== -1)
-            ? 'Gemini API временно отклоняет запрос (' + msg + '). Повторная попытка уже выполнена. Если ошибка повторяется, проверь лимиты и состояние ключа в Google AI Studio.'
-            : 'Не удалось разобрать (' + msg + ').';
+          errBox.textContent = 'Не удалось разобрать через ' + (provider === 'groq' ? 'Groq' : 'Gemini') + ' (' + msg + ').';
           errBox.classList.remove('hidden');
         } finally {
           btn.disabled = false;
