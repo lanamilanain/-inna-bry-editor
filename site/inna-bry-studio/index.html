@@ -809,6 +809,10 @@
               err.status = response.status;
               if (response.status === 401 || response.status === 403) throw err;
               lastErr = err;
+              if ((response.status === 429 || response.status === 503) && i < attempts.length - 1) {
+                const pauseMs = Math.min(8000, 1500 * Math.pow(2, i));
+                await new Promise(function (resolve) { setTimeout(resolve, pauseMs); });
+              }
               continue;
             }
             const rawText = data && data.candidates && data.candidates[0] &&
@@ -1167,7 +1171,7 @@
         } catch (err) {
           const msg = err && err.message ? err.message : 'ошибка сети';
           errBox.textContent = (msg.indexOf('503') !== -1 || msg.indexOf('429') !== -1)
-            ? 'Модели временно перегружены — попробуй ещё раз через 10 секунд.'
+            ? 'Gemini API временно отклоняет запрос (' + msg + '). Повторная попытка уже выполнена. Если ошибка повторяется, проверь лимиты и состояние ключа в Google AI Studio.'
             : 'Не удалось разобрать (' + msg + ').';
           errBox.classList.remove('hidden');
         } finally {
