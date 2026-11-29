@@ -1008,12 +1008,14 @@
           showToast('Готово');
         } catch (err) {
           const msg = err && err.message ? err.message : 'ошибка сети';
-          errTitle.textContent = (msg.indexOf('503') !== -1 || msg.indexOf('429') !== -1)
-            ? '[ серверы перегружены ]'
-            : '[ ошибка gemini ]';
-          errText.textContent = (msg.indexOf('503') !== -1 || msg.indexOf('429') !== -1)
-            ? 'Модели сейчас на пике нагрузки — подожди 10 секунд и нажми ещё раз.'
-            : 'Не удалось собрать (' + msg + ').';
+          const is429 = msg.indexOf('429') !== -1;
+          const is503 = msg.indexOf('503') !== -1;
+          errTitle.textContent = is429 ? '[ лимит или частота запросов ]' : (is503 ? '[ сервис Gemini недоступен ]' : '[ ошибка Gemini ]');
+          errText.textContent = is429
+            ? 'Google ограничил запросы для этого ключа или модели. Подробности: ' + msg
+            : (is503
+              ? 'Google временно не обработал запрос. Подробности: ' + msg
+              : 'Не удалось собрать текст. Подробности: ' + msg);
           errBox.classList.remove('hidden');
         } finally {
           btn.disabled = false;
