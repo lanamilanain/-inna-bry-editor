@@ -568,10 +568,28 @@
       </div>
 
       <div class="card-surface p-3.5 space-y-2.5">
-        <div class="service-cap">КЛЮЧ GEMINI API</div>
-        <p class="text-xs text-[#F6E5C8]/70 m-0 leading-relaxed">
-          Вставь ключ из Google AI Studio (начинается с AQ...). Хранится только на твоём телефоне.
-        </p>
+        <div class="service-cap">ОСНОВНОЙ ГЕНЕРАТОР</div>
+        <select id="input-ai-provider" class="input-field text-sm">
+          <option value="groq">Groq — основной</option>
+          <option value="gemini">Gemini — Google</option>
+        </select>
+        <p class="text-xs text-[#F6E5C8]/70 m-0 leading-relaxed">Выбери, через какой сервис писать тексты. Настройка сохраняется на этом устройстве.</p>
+      </div>
+      <div class="card-surface p-3.5 space-y-2.5">
+        <div class="service-cap">КЛЮЧ GROQ API</div>
+        <p class="text-xs text-[#F6E5C8]/70 m-0 leading-relaxed">Создай бесплатный ключ в Groq Console и вставь сюда. Ключ хранится только на твоём телефоне.</p>
+        <a href="https://console.groq.com/keys" target="_blank" rel="noopener" class="text-xs text-[#FFAF46] underline">получить ключ Groq →</a>
+        <input id="input-groq-api-key" type="password" class="input-field text-sm" placeholder="gsk_..." autocomplete="off" />
+        <div class="flex gap-2">
+          <button id="btn-save-groq-key" type="button" class="btn-primary flex-1 py-2 text-xs">сохранить</button>
+          <button id="btn-test-groq-key" type="button" class="btn-secondary py-2 px-3 text-xs">проверить</button>
+          <button id="btn-clear-groq-key" type="button" class="btn-secondary py-2 px-3 text-xs">удалить</button>
+        </div>
+        <div id="groq-test-result" class="text-[11.5px] hidden"></div>
+      </div>
+      <div class="card-surface p-3.5 space-y-2.5">
+        <div class="service-cap">КЛЮЧ GEMINI API (РЕЗЕРВ)</div>
+        <p class="text-xs text-[#F6E5C8]/70 m-0 leading-relaxed">Старый ключ Google можно оставить для поиска по журналам и блогам. Хранится только на твоём телефоне.</p>
         <input id="input-api-key" type="password" class="input-field text-sm" placeholder="AQ... или AIzaSy..." autocomplete="off" />
         <div class="flex gap-2">
           <button id="btn-save-api-key" type="button" class="btn-primary flex-1 py-2 text-xs">сохранить</button>
@@ -610,6 +628,8 @@
     (function () {
       const STORAGE_KEY = 'inna_bry_studio_v1';
       const API_KEY_STORAGE = 'inna_bry_gemini_key_v1';
+      const GROQ_KEY_STORAGE = 'inna_bry_groq_key_v1';
+      const PROVIDER_STORAGE = 'inna_bry_ai_provider_v1';
       const SAVED_FILTERS = ['все', 'идея', 'черновик', 'готово', 'вышло'];
 
       const FORMATS = [
@@ -669,10 +689,32 @@
         return clean;
       }
 
+      function getGroqApiKey() {
+        try { return localStorage.getItem(GROQ_KEY_STORAGE) || ''; } catch (e) { return ''; }
+      }
+      function setGroqApiKey(val) {
+        const clean = String(val || '').trim();
+        try {
+          if (clean) localStorage.setItem(GROQ_KEY_STORAGE, clean);
+          else localStorage.removeItem(GROQ_KEY_STORAGE);
+        } catch (e) {}
+        updateApiBadge();
+        return clean;
+      }
+      function getProvider() {
+        try { return localStorage.getItem(PROVIDER_STORAGE) || 'groq'; } catch (e) { return 'groq'; }
+      }
+      function setProvider(val) {
+        const provider = val === 'gemini' ? 'gemini' : 'groq';
+        try { localStorage.setItem(PROVIDER_STORAGE, provider); } catch (e) {}
+        updateApiBadge();
+        return provider;
+      }
       function updateApiBadge() {
-        const hasKey = Boolean(getApiKey());
+        const provider = getProvider();
+        const hasKey = provider === 'groq' ? Boolean(getGroqApiKey()) : Boolean(getApiKey());
         document.getElementById('api-status-dot').style.backgroundColor = hasKey ? '#7BC47F' : '#DCA83B';
-        document.getElementById('api-status-label').textContent = hasKey ? 'ai готов' : 'нужен ключ';
+        document.getElementById('api-status-label').textContent = hasKey ? (provider === 'groq' ? 'groq готов' : 'gemini готов') : 'нужен ключ';
       }
 
       function showToast(msg) {
@@ -760,6 +802,40 @@
         } finally {
           if (timer) clearTimeout(timer);
         }
+      }
+
+      async function callGroq(bodyObj, apiKey) {
+        const systemText = bodyObj.systemInstruction && bodyObj.systemInstruction.parts
+          ? bodyObj.systemInstruction.parts.map(function (p) { return p.text || ''; }).join('\\n')
+          : '';
+        const messages = [];
+        if (systemText) messages.push({ role: 'system', content: systemText });
+        (bodyObj.contents || []).forEach(function (item) {
+          const content = (item.parts || []).map(function (p) { return p.text || ''; }).join('\\n');
+          messages.push({ role: item.role === 'model' ? 'assistant' : 'user', content: content });
+        });
+        const response = await fetchWithTimeout('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
+          body: JSON.stringify({
+            model: 'openai/gpt-oss-20b',
+            messages: messages,
+            response_format: { type: 'json_object' },
+            max_completion_tokens: 4096,
+            reasoning_effort: 'low',
+            reasoning_format: 'hidden'
+          })
+        }, 30000);
+        const responseText = await response.text();
+        let data = null;
+        try { data = JSON.parse(responseText); } catch (e) {}
+        if (!response.ok) {
+          const detail = data && data.error && data.error.message ? data.error.message : responseText.slice(0, 240);
+          throw new Error('Groq HTTP ' + response.status + ': ' + detail);
+        }
+        const rawText = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+        if (!rawText) throw new Error('Groq вернул пустой ответ');
+        return { rawText: rawText, sources: [] };
       }
 
       async function callGemini(bodyObj, apiKey, useSearch) {
@@ -909,19 +985,28 @@
         const topic = document.getElementById('gen-topic').value.trim();
         if (!topic) { showToast('Напиши тему'); document.getElementById('gen-topic').focus(); return; }
 
-        const apiKey = getApiKey();
+        const provider = getProvider();
+        const apiKey = provider === 'groq' ? getGroqApiKey() : getApiKey();
         const errBox = document.getElementById('gen-error-box');
         const errTitle = document.getElementById('gen-error-title');
         const errText = document.getElementById('gen-error-text');
 
         if (!apiKey) {
-          errTitle.textContent = '[ нужен ключ gemini ]';
-          errText.textContent = 'Открой настройки сверху, вставь свой ключ AQ... и нажми «сохранить».';
+          errTitle.textContent = provider === 'groq' ? '[ нужен ключ groq ]' : '[ нужен ключ gemini ]';
+          errText.textContent = provider === 'groq'
+            ? 'Открой настройки, создай ключ на console.groq.com/keys и сохрани его.'
+            : 'Открой настройки сверху, вставь свой ключ Google AI Studio и нажми «сохранить».';
           errBox.classList.remove('hidden');
           return;
         }
 
         const useSearch = document.getElementById('toggle-web-search').checked;
+        if (provider === 'groq' && useSearch) {
+          errTitle.textContent = '[ поиск пока через gemini ]';
+          errText.textContent = 'Для генерации через Groq выключи «искать углы в сети». Само написание текста работает через Groq.';
+          errBox.classList.remove('hidden');
+          return;
+        }
         const fmt = selectedFormat;
         const btn = document.getElementById('btn-generate');
         const btnText = document.getElementById('gen-btn-text');
@@ -974,11 +1059,14 @@
           formatPrompt;
 
         try {
-          const result = await callGemini({
+          const requestBody = {
             systemInstruction: { parts: [{ text: sysPrompt }] },
             contents: [{ role: 'user', parts: [{ text: 'Тема от автора: ' + topic }] }],
             generationConfig: { temperature: 0.55 }
-          }, apiKey, useSearch);
+          };
+          const result = provider === 'groq'
+            ? await callGroq(requestBody, apiKey)
+            : await callGemini(requestBody, apiKey, useSearch);
 
           const parsed = parseModelJson(result.rawText);
           lastGenerated = {
@@ -1552,9 +1640,46 @@
       // Settings listeners
       function openSettings() {
         document.getElementById('input-api-key').value = getApiKey();
+        document.getElementById('input-groq-api-key').value = getGroqApiKey();
+        document.getElementById('input-ai-provider').value = getProvider();
         document.getElementById('api-test-result').classList.add('hidden');
+        document.getElementById('groq-test-result').classList.add('hidden');
         document.getElementById('settings-modal').classList.remove('hidden');
       }
+
+      document.getElementById('input-ai-provider').addEventListener('change', function () {
+        setProvider(this.value);
+      });
+      document.getElementById('btn-save-groq-key').addEventListener('click', function () {
+        const key = setGroqApiKey(document.getElementById('input-groq-api-key').value);
+        document.getElementById('input-groq-api-key').value = key;
+        showToast(key ? 'Ключ Groq сохранён' : 'Ключ Groq очищен');
+      });
+      document.getElementById('btn-test-groq-key').addEventListener('click', async function () {
+        const resEl = document.getElementById('groq-test-result');
+        const key = setGroqApiKey(document.getElementById('input-groq-api-key').value);
+        document.getElementById('input-groq-api-key').value = key;
+        resEl.textContent = key ? 'Проверяю связь с Groq...' : 'Сначала вставь ключ Groq.';
+        resEl.style.color = '#DCA83B';
+        resEl.classList.remove('hidden');
+        if (!key) return;
+        try {
+          await callGroq({ contents: [{ role: 'user', parts: [{ text: 'Ответь одним словом: ок' }] }] }, key);
+          resEl.textContent = 'Groq подключён, ключ работает!';
+          resEl.style.color = '#7BC47F';
+          setProvider('groq');
+          document.getElementById('input-ai-provider').value = 'groq';
+        } catch (err) {
+          resEl.textContent = 'Не сработало: ' + (err && err.message ? err.message : 'ошибка сети');
+          resEl.style.color = '#E57357';
+        }
+      });
+      document.getElementById('btn-clear-groq-key').addEventListener('click', function () {
+        document.getElementById('input-groq-api-key').value = '';
+        document.getElementById('groq-test-result').classList.add('hidden');
+        setGroqApiKey('');
+        showToast('Ключ Groq удалён');
+      });
 
       document.getElementById('btn-open-settings').addEventListener('click', openSettings);
       document.getElementById('btn-api-badge').addEventListener('click', openSettings);
@@ -1644,6 +1769,7 @@
 
       // Init
       renderFormatChips();
+      document.getElementById('input-ai-provider').value = getProvider();
       updateApiBadge();
       renderSaved();
     })();
