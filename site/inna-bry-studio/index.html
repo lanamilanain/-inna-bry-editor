@@ -875,31 +875,38 @@
       }
 
       async function callGemini(bodyObj, apiKey, useSearch) {
-        // Не держим пользователя по несколько минут: один быстрый запрос и
-        // максимум один резервный. Поиск получает меньше времени, чем генерация.
+        // При временной перегрузке Google повторяем запрос с экспоненциальной
+        // задержкой, затем пробуем резервную модель. Ошибки ключа не повторяем.
         const attempts = useSearch
           ? [
-              { model: 'gemini-3.8-flash', search: true, timeout: 18000 },
-              { model: 'gemini-3.8-flash', search: false, timeout: 25000 }
+              { model: 'gemini-3.8-flash', search: true, timeout: 25000, wait: 0 },
+              { model: 'gemini-3.8-flash', search: true, timeout: 25000, wait: 1200 },
+              { model: 'gemini-3.8-flash', search: false, timeout: 30000, wait: 2500 },
+              { model: 'gemini-flash-latest', search: false, timeout: 30000, wait: 5000 }
             ]
           : [
-              { model: 'gemini-3.8-flash', search: false, timeout: 25000 },
-              { model: 'gemini-flash-latest', search: false, timeout: 20000 }
+              { model: 'gemini-3.8-flash', search: false, timeout: 30000, wait: 0 },
+              { model: 'gemini-3.8-flash', search: false, timeout: 30000, wait: 1200 },
+              { model: 'gemini-flash-latest', search: false, timeout: 30000, wait: 2500 },
+              { model: 'gemini-flash-latest', search: false, timeout: 30000, wait: 5000 }
             ];
 
         let lastErr = null;
         for (let i = 0; i < attempts.length; i++) {
           const att = attempts[i];
-          const payload = JSON.parse(JSON.stringify(bodyObj));
-          if (payload.generationConfig) {
-            delete payload.generationConfig.temperature;
-            payload.generationConfig.maxOutputTokens = 4096;
+          if (att.wait) {
+            const jitter = Math.floor(Math.random() * 500);
+            await new Promise(function (resolve) { setTimeout(resolve, att.wait + jitter); });
           }
+          const payload = JSON.parse(JSON.stringify(bodyObj));
+          if (!payload.generationConfig) payload.generationConfig = {};
+          delete payload.generationConfig.temperature;
+          payload.generationConfig.maxOutputTokens = 4096;
           if (att.search) {
             payload.tools = [{ google_search: {} }];
-            if (payload.generationConfig) delete payload.generationConfig.responseMimeType;
+            delete payload.generationConfig.responseMimeType;
           } else {
-            if (!payload.generationConfig) payload.generationConfig = {};
+            delete payload.tools;
             payload.generationConfig.responseMimeType = 'application/json';
           }
           const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + att.model + ':generateContent';
@@ -919,29 +926,25 @@
               const apiMsg = data && data.error && data.error.message ? data.error.message : responseText.slice(0, 180);
               const err = new Error('HTTP ' + response.status + ': ' + apiMsg);
               err.status = response.status;
-              if (response.status === 401 || response.status === 403) throw err;
+              if (response.status === 400 || response.status === 401 || response.status === 403) throw err;
               lastErr = err;
               continue;
             }
             const rawText = data && data.candidates && data.candidates[0] &&
               data.candidates[0].content && data.candidates[0].content.parts &&
               data.candidates[0].content.parts.map(function (p) { return p.text || ''; }).join('\\n').trim();
-            if (rawText) {
-              return { rawText: rawText, sources: extractSources(data) };
-            }
+            if (rawText) return { rawText: rawText, sources: extractSources(data) };
             lastErr = new Error('Пустой ответ модели');
           } catch (err) {
-            if (err && (err.status === 401 || err.status === 403)) throw err;
+            if (err && (err.status === 400 || err.status === 401 || err.status === 403)) throw err;
             if (err && err.name === 'AbortError') {
               lastErr = new Error('Таймаут ' + att.model + ' (' + Math.round(att.timeout / 1000) + ' сек.)');
               continue;
             }
-            // Ошибка загрузки/соединения не исправляется сменой модели.
-            // Не запускаем ещё один такой же долгий запрос.
             throw new Error('Не удалось соединиться с Gemini API (Load failed). Проверь интернет и ограничения API-ключа для сайта lanamilanain.github.io.');
           }
         }
-        throw lastErr || new Error('Нет ответа от Gemini API');
+        throw lastErr || new Error('Gemini временно не отвечает. Попробуй ещё раз через минуту.');
       }
 
       function fixDash(str) {
