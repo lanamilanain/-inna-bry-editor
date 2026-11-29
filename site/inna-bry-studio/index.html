@@ -763,17 +763,19 @@
       }
 
       async function callGemini(bodyObj, apiKey, useSearch) {
+        // Для длинных русскоязычных постов и поиска Google нужно больше времени,
+        // поэтому не обрываем запрос через 22-25 секунд.
         const attempts = useSearch
           ? [
-              { model: 'gemini-3.8-flash', search: true, timeout: 25000 },
-              { model: 'gemini-3.5-flash-lite', search: false, timeout: 22000 },
-              { model: 'gemini-3.8-flash', search: false, timeout: 25000 },
-              { model: 'gemini-flash-latest', search: false, timeout: 25000 }
+              { model: 'gemini-3.8-flash', search: true, timeout: 60000 },
+              { model: 'gemini-3.8-flash', search: false, timeout: 60000 },
+              { model: 'gemini-flash-latest', search: false, timeout: 60000 },
+              { model: 'gemini-3.5-flash-lite', search: false, timeout: 45000 }
             ]
           : [
-              { model: 'gemini-3.5-flash-lite', search: false, timeout: 22000 },
-              { model: 'gemini-3.8-flash', search: false, timeout: 25000 },
-              { model: 'gemini-flash-latest', search: false, timeout: 25000 }
+              { model: 'gemini-3.8-flash', search: false, timeout: 60000 },
+              { model: 'gemini-flash-latest', search: false, timeout: 60000 },
+              { model: 'gemini-3.5-flash-lite', search: false, timeout: 45000 }
             ];
 
         let lastErr = null;
@@ -800,31 +802,27 @@
               },
               body: JSON.stringify(payload)
             }, att.timeout);
-            const text = await response.text();
+            const responseText = await response.text();
             let data = null;
-            try { data = JSON.parse(text); } catch (e) {}
+            try { data = JSON.parse(responseText); } catch (e) {}
             if (!response.ok) {
-              const apiMsg = data && data.error && data.error.message ? data.error.message : text.slice(0, 120);
+              const apiMsg = data && data.error && data.error.message ? data.error.message : responseText.slice(0, 180);
               const err = new Error('HTTP ' + response.status + ': ' + apiMsg);
               err.status = response.status;
               if (response.status === 401 || response.status === 403) throw err;
               lastErr = err;
-              if ((response.status === 429 || response.status === 503) && i < attempts.length - 1) {
-                const pauseMs = Math.min(8000, 1500 * Math.pow(2, i));
-                await new Promise(function (resolve) { setTimeout(resolve, pauseMs); });
-              }
               continue;
             }
             const rawText = data && data.candidates && data.candidates[0] &&
               data.candidates[0].content && data.candidates[0].content.parts &&
-              data.candidates[0].content.parts.map(function (p) { return p.text || ''; }).join('\n').trim();
+              data.candidates[0].content.parts.map(function (p) { return p.text || ''; }).join('\\n').trim();
             if (rawText) {
               return { rawText: rawText, sources: extractSources(data) };
             }
             lastErr = new Error('Пустой ответ модели');
           } catch (err) {
             if (err && (err.status === 401 || err.status === 403)) throw err;
-            lastErr = err && err.name === 'AbortError' ? new Error('Таймаут ответа') : err;
+            lastErr = err && err.name === 'AbortError' ? new Error('Таймаут ответа от ' + att.model) : err;
           }
         }
         throw lastErr || new Error('Нет ответа от Gemini API');
