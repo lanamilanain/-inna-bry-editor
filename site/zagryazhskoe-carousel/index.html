@@ -1311,16 +1311,16 @@
               bodyHtml = `
                 <ul
                   onpointerdown="onElementPointerDown(event, '${el.id}', 'drag', 'content')"
-                  class="list-none m-0 p-0"
+                  style="display:block; width:100%; margin:0; padding:0; list-style:none; box-sizing:border-box;"
                 >
                   ${items
                     .map((line, i) => {
                       const borderStyle =
                         i < items.length - 1 ? `border-bottom: 1px solid ${paletteSpec.divider};` : '';
                       return `
-                        <li class="flex items-start gap-2.5 py-[5.5px]" style="${borderStyle}">
-                          <span class="shrink-0 w-[7px] h-[7px] rounded-full mt-[6.5px]" style="background-color: ${paletteSpec.dot}"></span>
-                          <span class="font-sansBrand font-light leading-[1.32]" style="font-size:${fs}px; color: ${paletteSpec.text}">${escapeHtml(
+                        <li style="display:flex; align-items:flex-start; gap:10px; width:100%; min-width:0; box-sizing:border-box; padding:5.5px 0; ${borderStyle}">
+                          <span style="display:block; flex:0 0 7px; width:7px; height:7px; margin-top:6px; border-radius:50%; background-color:${paletteSpec.dot};"></span>
+                          <span style="display:block; flex:1 1 0%; min-width:0; font-family:'Overpass',sans-serif; font-weight:300; font-size:${fs}px; line-height:1.4; color:${paletteSpec.text}; overflow-wrap:anywhere; word-break:normal;">${escapeHtml(
                             line
                           )}</span>
                         </li>
