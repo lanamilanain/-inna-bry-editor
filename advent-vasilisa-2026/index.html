@@ -188,6 +188,18 @@
     }
     .animate-unfold { animation: unfoldLetter 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
+    /* Keep native iOS video controls tappable in Home Screen web apps. */
+    #modalVideoWrap video {
+      position: relative;
+      z-index: 1;
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      pointer-events: auto;
+      touch-action: manipulation;
+      -webkit-appearance: none;
+    }
+
     /* Cozy Sticker Board Cards */
     .mission-sticker {
       position: relative;
@@ -1538,7 +1550,7 @@
 
   <!-- TORN-EDGE PARCHMENT LETTER MODAL -->
   <div id="letterModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-[#0E0305]/85 backdrop-blur-md overflow-y-auto">
-    <div class="relative w-full max-w-2xl my-auto animate-unfold">
+    <div class="relative w-full max-w-2xl my-auto">
       <button id="closeLetterModalBtn" type="button"
         class="absolute -top-3 -right-1 sm:-right-3 z-20 w-10 h-10 rounded-full bg-[#240B0F] border border-[#F7C66E]/60 text-[#F8EEDB] hover:bg-[#FFAF46] hover:text-[#150608] flex items-center justify-center text-lg shadow-xl transition"
         aria-label="Закрыть письмо">✕</button>
