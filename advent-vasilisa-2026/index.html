@@ -2205,7 +2205,7 @@
           if (item.videoUrl && item.videoUrl.trim()) {
             mediaParts.push(`<div class="aspect-video">${buildVideoEmbed(item.videoUrl)}</div>`);
             if (/\.(mp4|webm|mov)(\?.*)?$/i.test(item.videoUrl.trim())) {
-              mediaParts.push(`<a href="${item.videoUrl.trim()}" target="_blank" rel="noopener noreferrer" class="mt-3 flex min-h-12 items-center justify-center rounded-xl border border-[#8B5E34]/40 bg-[#F3E6CA] px-4 py-3 text-sm font-semibold text-[#8E1D26]" style="position:relative; z-index:2; pointer-events:auto; touch-action:manipulation;">▶ Если видео не запускается, открыть отдельно</a>`);
+              mediaParts.push(`<a href="${item.videoUrl.trim()}" target="_self" rel="noopener" class="mt-3 flex min-h-14 items-center justify-center rounded-xl border-2 border-[#8E1D26]/60 bg-[#F3E6CA] px-4 py-4 text-base font-bold text-[#8E1D26]" style="position:relative; z-index:2; pointer-events:auto; touch-action:manipulation;">▶ Открыть видео отдельно</a>`);
             }
           }
           if (item.audioUrl && item.audioUrl.trim()) {
