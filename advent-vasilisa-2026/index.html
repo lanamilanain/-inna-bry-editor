@@ -2155,15 +2155,17 @@
       function buildVideoEmbed(url) {
         const clean = (url || '').trim();
         if (!clean) return '';
-        if (/\\.(mp4|m4v|webm|mov)(\\?.*)?$/i.test(clean)) {
+        if (/\.(mp4|m4v|webm|mov)(\?.*)?$/i.test(clean)) {
           const safeUrl = clean.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
-          return `<video src="${safeUrl}" controls playsinline webkit-playsinline="true" preload="metadata" controlslist="nodownload" x-webkit-airplay="allow" class="w-full h-full object-cover" style="display:block; width:100%; height:100%; object-fit:contain; pointer-events:auto; touch-action:manipulation;">
-            Ваш браузер не смог встроенно воспроизвести видео. <a href="${safeUrl}" target="_blank" rel="noopener">Открыть видео отдельно</a>
-          </video>`;
+          const videoType = /\.webm(\?.*)?$/i.test(clean) ? 'video/webm' : (/\.mov(\?.*)?$/i.test(clean) ? 'video/quicktime' : 'video/mp4');
+          return \`<video controls playsinline webkit-playsinline="true" preload="metadata" controlslist="nodownload" x-webkit-airplay="allow" class="w-full h-full object-cover" style="display:block; width:100%; height:100%; object-fit:contain; pointer-events:auto; touch-action:manipulation;">
+            <source src="\${safeUrl}" type="\${videoType}">
+            Ваш браузер не смог встроенно воспроизвести видео. <a href="\${safeUrl}" target="_blank" rel="noopener">Открыть видео отдельно</a>
+          </video>\`;
         }
-        const yt = clean.match(/(?:youtu\\.be\\/|youtube\\.com\\/(?:watch\\?v=|embed\\/|shorts\\/))([a-zA-Z0-9_-]{11})/);
-        if (yt) return `<iframe src="https://www.youtube.com/embed/${yt[1]}" class="w-full h-full" allowfullscreen frameborder="0"></iframe>`;
-        return `<iframe src="${clean}" class="w-full h-full" allowfullscreen frameborder="0"></iframe>`;
+        const yt = clean.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/);
+        if (yt) return \`<iframe src="https://www.youtube.com/embed/\${yt[1]}" class="w-full h-full" allowfullscreen frameborder="0"></iframe>\`;
+        return \`<iframe src="\${clean}" class="w-full h-full" allowfullscreen frameborder="0"></iframe>\`;
       }
 
       function renderFeaturedVideo() {
