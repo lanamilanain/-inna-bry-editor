@@ -1,0 +1,10 @@
+{
+  "name": "Тайная почта Рождества — адвент Василисы",
+  "short_name": "Адвент Василисы",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#150608",
+  "theme_color": "#150608",
+  "lang": "ru"
+}
