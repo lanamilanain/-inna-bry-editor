@@ -1874,6 +1874,11 @@
               lanaDay.letter.push(lanaMessage);
             }
           }
+          // День 4: закрепляем проверенный публичный файл из Supabase,
+          // чтобы старый или пустой video_url из облачной записи не подменял ролик.
+          if (lanaDay) {
+            lanaDay.videoUrl = "https://hidzsgrxqurzljnbcxft.supabase.co/storage/v1/object/public/advent-media/day-4/video-1796352760504.mov";
+          }
           // День 2: вместо прежней истории показываем личное послание поддержки.
           const teamDay = elfData.days.find((day) => day.day === 2);
           if (teamDay) {
