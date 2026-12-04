@@ -1830,7 +1830,6 @@
       // Published content from the cloud editor takes priority over the built-in
       // story defaults. Unpublished days keep their original illustrated stories.
       async function loadCloudPublishedDays() {
-        if (!adventSupabase) return;
         try {
           const { data, error } = await adventSupabase
             .from('advent_days')
@@ -1851,6 +1850,9 @@
             if (row.video_url) item.videoUrl = row.video_url;
             if (row.audio_url) item.audioUrl = row.audio_url;
           });
+        } catch (error) {
+          console.warn('Не удалось загрузить опубликованные письма из облака:', error);
+        }
           // День 3: ответ на вопрос Василисы о котике.
           const catDay = elfData.days.find((day) => day.day === 3);
           if (catDay) {
@@ -1875,9 +1877,6 @@
           }
           renderEnvelopes();
           renderMissions();
-        } catch (error) {
-          console.warn('Не удалось загрузить опубликованные письма из облака:', error);
-        }
       }
 
       function loadState() {
