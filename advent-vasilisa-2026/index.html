@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Тайная почта Рождества — для Василисы от Снузи и Нори</title>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.webmanifest" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -2149,13 +2155,14 @@
       function buildVideoEmbed(url) {
         const clean = (url || '').trim();
         if (!clean) return '';
-        if (/\.(mp4|webm|mov)(\?.*)?$/i.test(clean)) {
-          return `<video src="${clean}" controls playsinline webkit-playsinline="true" preload="metadata" controlslist="nodownload" class="w-full h-full object-cover" style="display:block; width:100%; height:100%; object-fit:contain;" ></video>`;
+        if (/\\.(mp4|m4v|webm|mov)(\\?.*)?$/i.test(clean)) {
+          const safeUrl = clean.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+          return `<video src="${safeUrl}" controls playsinline webkit-playsinline="true" preload="metadata" controlslist="nodownload" x-webkit-airplay="allow" class="w-full h-full object-cover" style="display:block; width:100%; height:100%; object-fit:contain; pointer-events:auto; touch-action:manipulation;">
+            Ваш браузер не смог встроенно воспроизвести видео. <a href="${safeUrl}" target="_blank" rel="noopener">Открыть видео отдельно</a>
+          </video>`;
         }
-        const yt = clean.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/);
-        if (yt) {
-          return `<iframe src="https://www.youtube.com/embed/${yt[1]}" class="w-full h-full" allowfullscreen frameborder="0"></iframe>`;
-        }
+        const yt = clean.match(/(?:youtu\\.be\\/|youtube\\.com\\/(?:watch\\?v=|embed\\/|shorts\\/))([a-zA-Z0-9_-]{11})/);
+        if (yt) return `<iframe src="https://www.youtube.com/embed/${yt[1]}" class="w-full h-full" allowfullscreen frameborder="0"></iframe>`;
         return `<iframe src="${clean}" class="w-full h-full" allowfullscreen frameborder="0"></iframe>`;
       }
 
@@ -2223,7 +2230,7 @@
           if (item.videoUrl && item.videoUrl.trim()) {
             mediaParts.push(`<div class="aspect-video">${buildVideoEmbed(item.videoUrl)}</div>`);
             if (/\.(mp4|webm|mov)(\?.*)?$/i.test(item.videoUrl.trim())) {
-              mediaParts.push(`<a href="${item.videoUrl.trim()}" target="_self" rel="noopener" class="mt-3 flex min-h-14 items-center justify-center rounded-xl border-2 border-[#8E1D26]/60 bg-[#F3E6CA] px-4 py-4 text-base font-bold text-[#8E1D26]" style="position:relative; z-index:2; pointer-events:auto; touch-action:manipulation;">▶ Открыть видео отдельно</a>`);
+              mediaParts.push(`<a href="${item.videoUrl.trim()}" target="_blank" rel="noopener" class="mt-3 flex min-h-14 items-center justify-center rounded-xl border-2 border-[#8E1D26]/60 bg-[#F3E6CA] px-4 py-4 text-base font-bold text-[#8E1D26]" style="position:relative; z-index:2; pointer-events:auto; touch-action:manipulation;">▶ Открыть видео отдельно</a>`);
             }
           }
           if (item.audioUrl && item.audioUrl.trim()) {
@@ -2663,6 +2670,13 @@
       renderMissions();
       renderFeaturedVideo();
       loadCloudPublishedDays();
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
+            .then((registration) => registration.update())
+            .catch((error) => console.warn("Не удалось обновить версию календаря:", error));
+        });
+      }
     })();
   </script>
 </body>
