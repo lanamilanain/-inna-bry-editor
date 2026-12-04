@@ -1874,6 +1874,8 @@
               lanaDay.letter.push(lanaMessage);
             }
           }
+          // День 4: видео лежит на GitHub рядом с сайтом.
+          if (lanaDay) lanaDay.videoUrl = "./day-04.mp4";
           // День 2: вместо прежней истории показываем личное послание поддержки.
           const teamDay = elfData.days.find((day) => day.day === 2);
           if (teamDay) {
