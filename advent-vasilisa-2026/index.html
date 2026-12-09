@@ -2458,7 +2458,7 @@ P.S. от Нори: Я бы рассказал прямо сейчас, но С�
         status.textContent = 'Загружаю аудио в хранилище. Не закрывай страницу.';
         try {
           const { data, error } = await adventSupabase.storage.from('advent-media').upload(path, file, {
-            cacheControl: '3600', upsert: false, contentType: file.type || 'audio/' + ext
+            cacheControl: '3600', upsert: false, contentType: file.type || ({ mp3: 'audio/mpeg', m4a: 'audio/mp4', mp4: 'audio/mp4', wav: 'audio/wav', ogg: 'audio/ogg', aac: 'audio/aac' }[ext] || 'application/octet-stream')
           });
           if (error) throw error;
           const { data: publicData } = adventSupabase.storage.from('advent-media').getPublicUrl(data.path);
