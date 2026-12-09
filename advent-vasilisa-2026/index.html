@@ -1874,7 +1874,6 @@ P.S. от Нори: Я бы рассказал прямо сейчас, но С�
           hourCycle: 'h23'
         }).formatToParts(new Date());
         const p = Object.fromEntries(parts.map((part) => [part.type, Number(part.value)]));
-        if (dayNum === 9 && p.year === 2026 && p.month === 12 && p.day === 9 && p.hour < 18) return false;
         if (p.month === 12) return dayNum <= p.day;
         if (p.month === 1 || p.month === 2) return false;
         return false;
