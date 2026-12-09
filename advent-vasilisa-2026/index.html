@@ -1604,10 +1604,13 @@
             <label for="edDayVideo" class="block text-xs text-[#F7C66E] mb-1">Видео внутри этого письма (необязательно)</label>
             <input id="edDayVideo" type="text" placeholder="Ссылка на mp4 или YouTube/VK/RuTube" class="w-full rounded-xl bg-[#140507] border border-[#F7C66E]/35 px-3 py-2 text-sm text-[#F8EEDB]" />
           </div>
-          <div>
-            <label for="edDayAudio" class="block text-xs text-[#F7C66E] mb-1">Аудио внутри этого письма (необязательно)</label>
-            <input id="edDayAudio" type="url" placeholder="Вставь прямую ссылку на mp3, m4a или wav" class="w-full rounded-xl bg-[#140507] border border-[#F7C66E]/35 px-3 py-2 text-sm text-[#F8EEDB]" />
-            <p class="text-[11px] text-[#D4BCA4] mt-1">Сейчас кабинет принимает аудио по ссылке, загрузки файла с телефона здесь пока нет.</p>
+          <div class="rounded-xl border border-[#F7C66E]/20 bg-[#140507]/70 p-3 space-y-2">
+            <label for="edDayAudioFile" class="block text-xs text-[#F7C66E] mb-1">🎧 Загрузить аудио с телефона</label>
+            <input id="edDayAudioFile" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac" class="block w-full text-xs text-[#F8EEDB] file:mr-3 file:rounded-full file:border-0 file:bg-[#FFAF46] file:px-3 file:py-2 file:text-xs file:font-semibold file:text-[#150608]" />
+            <button id="uploadDayAudioBtn" type="button" class="rounded-full border border-[#F7C66E]/50 px-4 py-2 text-xs font-semibold text-[#F8EEDB] hover:bg-[#F7C66E]/10">⬆️ Загрузить выбранное аудио</button>
+            <p id="dayAudioUploadStatus" role="status" class="text-[11px] text-[#D4BCA4]">Выбери аудиофайл в телефоне и нажми «Загрузить». После загрузки ссылка добавится к выбранному дню.</p>
+            <label for="edDayAudio" class="block text-xs text-[#F7C66E] pt-1">Или вставить ссылку вручную</label>
+            <input id="edDayAudio" type="url" placeholder="Прямая ссылка на mp3, m4a или wav" class="w-full rounded-xl bg-[#140507] border border-[#F7C66E]/35 px-3 py-2 text-sm text-[#F8EEDB]" />
           </div>
         </div>
       </div>
@@ -2468,6 +2471,47 @@ P.S. от Нори: Я бы рассказал прямо сейчас, но С�
 
         try { localStorage.setItem(MOM_DRAFT_KEY, JSON.stringify(elfData)); } catch (e) {}
       }
+
+      document.getElementById('uploadDayAudioBtn').addEventListener('click', async () => {
+        const fileInput = document.getElementById('edDayAudioFile');
+        const status = document.getElementById('dayAudioUploadStatus');
+        const button = document.getElementById('uploadDayAudioBtn');
+        const file = fileInput.files && fileInput.files[0];
+        const dayNum = Number(edDaySelect.value);
+        if (!file) { status.textContent = 'Сначала выбери аудиофайл на телефоне.'; return; }
+        if (!adventSupabase) { status.textContent = 'Хранилище не подключено. Проверь настройки Supabase.'; return; }
+        if (!file.type.startsWith('audio/') && !/\.(mp3|m4a|wav|ogg|aac|mp4)$/i.test(file.name)) {
+          status.textContent = 'Похоже, это не аудиофайл. Выбери MP3, M4A, WAV или OGG.'; return;
+        }
+        if (file.size > 50 * 1024 * 1024) {
+          status.textContent = 'Файл больше 50 МБ. Уменьши его и попробуй снова.'; return;
+        }
+        const day = elfData.days.find((x) => x.day === dayNum);
+        if (!day) { status.textContent = 'Не удалось определить выбранный день.'; return; }
+        const ext = (file.name.split('.').pop() || 'mp3').toLowerCase().replace(/[^a-z0-9]/g, '') || 'mp3';
+        const path = 'audio/day-' + dayNum + '-' + Date.now() + '.' + ext;
+        button.disabled = true;
+        button.textContent = 'Загружаю…';
+        status.textContent = 'Загружаю аудио в хранилище. Не закрывай страницу.';
+        try {
+          const { data, error } = await adventSupabase.storage.from('advent-media').upload(path, file, {
+            cacheControl: '3600', upsert: false, contentType: file.type || 'audio/' + ext
+          });
+          if (error) throw error;
+          const { data: publicData } = adventSupabase.storage.from('advent-media').getPublicUrl(data.path);
+          day.audioUrl = publicData.publicUrl;
+          document.getElementById('edDayAudio').value = publicData.publicUrl;
+          saveEditorFieldsToData();
+          status.textContent = 'Готово! Аудио загружено и прикреплено к ' + dayNum + ' декабря. Теперь нажми «Скачать обновлённый index.html для GitHub», чтобы оно появилось на сайте.';
+          fileInput.value = '';
+        } catch (error) {
+          console.error('Audio upload failed:', error);
+          status.textContent = 'Не удалось загрузить файл: ' + (error.message || 'проверь разрешение на загрузку в Supabase Storage.');
+        } finally {
+          button.disabled = false;
+          button.textContent = '⬆️ Загрузить выбранное аудио';
+        }
+      });
 
       edDaySelect.addEventListener('change', () => loadDayIntoEditor(Number(edDaySelect.value)));
 
