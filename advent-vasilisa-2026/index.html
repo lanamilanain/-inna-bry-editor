@@ -1599,9 +1599,16 @@
           </div>
         </div>
 
-        <div>
-          <label for="edDayVideo" class="block text-xs text-[#F7C66E] mb-1">Видео внутри этого письма (необязательно: ссылка YouTube/VK/RuTube или имя mp4 файла)</label>
-          <input id="edDayVideo" type="text" placeholder="Например: videos/day1.mp4 или https://youtu.be/..." class="w-full rounded-xl bg-[#140507] border border-[#F7C66E]/35 px-3 py-2 text-sm text-[#F8EEDB]" />
+        <div class="space-y-3">
+          <div>
+            <label for="edDayVideo" class="block text-xs text-[#F7C66E] mb-1">Видео внутри этого письма (необязательно)</label>
+            <input id="edDayVideo" type="text" placeholder="Ссылка на mp4 или YouTube/VK/RuTube" class="w-full rounded-xl bg-[#140507] border border-[#F7C66E]/35 px-3 py-2 text-sm text-[#F8EEDB]" />
+          </div>
+          <div>
+            <label for="edDayAudio" class="block text-xs text-[#F7C66E] mb-1">Аудио внутри этого письма (необязательно)</label>
+            <input id="edDayAudio" type="url" placeholder="Вставь прямую ссылку на mp3, m4a или wav" class="w-full rounded-xl bg-[#140507] border border-[#F7C66E]/35 px-3 py-2 text-sm text-[#F8EEDB]" />
+            <p class="text-[11px] text-[#D4BCA4] mt-1">Сейчас кабинет принимает аудио по ссылке, загрузки файла с телефона здесь пока нет.</p>
+          </div>
         </div>
       </div>
 
@@ -2117,7 +2124,7 @@ P.S. от Нори: Я бы рассказал прямо сейчас, но С�
           const videoType = /\.webm(\?.*)?$/i.test(clean) ? 'video/webm' : (isDayFourSupabaseMp4 ? 'video/mp4' : (/\.mov(\?.*)?$/i.test(clean) ? 'video/quicktime' : 'video/mp4'));
           return '<video controls playsinline webkit-playsinline="true" preload="metadata" controlslist="nodownload" x-webkit-airplay="allow" class="w-full h-full object-cover" style="display:block; width:100%; height:100%; object-fit:contain; pointer-events:auto; touch-action:manipulation;">' +
             '<source src="' + safeUrl + '" type="' + videoType + '">' +
-            'Ваш браузер не смог встроенно воспроизвести видео. <a href="' + safeUrl + '" target="_blank" rel="noopener">Открыть видео отдельно</a>' +
+            'Ваш браузер не смог встроенно воспроизвести видео.' +
             '</video>';
         }
         const yt = clean.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/);
@@ -2188,9 +2195,6 @@ P.S. от Нори: Я бы рассказал прямо сейчас, но С�
           const mediaParts = [];
           if (item.videoUrl && item.videoUrl.trim()) {
             mediaParts.push(`<div class="aspect-video">${buildVideoEmbed(item.videoUrl)}</div>`);
-            if (/\.(mp4|webm|mov)(\?.*)?$/i.test(item.videoUrl.trim())) {
-              mediaParts.push(`<a href="${item.videoUrl.trim()}" target="_blank" rel="noopener" class="mt-3 flex min-h-14 items-center justify-center rounded-xl border-2 border-[#8E1D26]/60 bg-[#F3E6CA] px-4 py-4 text-base font-bold text-[#8E1D26]" style="position:relative; z-index:2; pointer-events:auto; touch-action:manipulation;">▶ Открыть видео отдельно</a>`);
-            }
           }
           if (item.audioUrl && item.audioUrl.trim()) {
             mediaParts.push(`<audio class="w-full mt-3" controls preload="none" src="${item.audioUrl}"></audio>`);
@@ -2434,6 +2438,7 @@ P.S. от Нори: Я бы рассказал прямо сейчас, но С�
         document.getElementById('edRecipeTitle').value = d.recipeTitle || '';
         document.getElementById('edRecipeNote').value = d.recipeNote || '';
         document.getElementById('edDayVideo').value = d.videoUrl || '';
+        document.getElementById('edDayAudio').value = d.audioUrl || '';
       }
 
       function saveEditorFieldsToData() {
@@ -2452,6 +2457,7 @@ P.S. от Нори: Я бы рассказал прямо сейчас, но С�
           d.recipeTitle = document.getElementById('edRecipeTitle').value.trim();
           d.recipeNote = document.getElementById('edRecipeNote').value.trim();
           d.videoUrl = document.getElementById('edDayVideo').value.trim();
+          d.audioUrl = document.getElementById('edDayAudio').value.trim();
         }
         elfData.featuredVideo = {
           title: document.getElementById('edFeatVidTitle').value.trim() || 'Видео от Снузи и Нори',
