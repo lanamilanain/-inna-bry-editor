@@ -1941,10 +1941,18 @@ P.S. от Нори: Я бы рассказал прямо сейчас, но С�
 
       function isDayUnlocked(dayNum) {
         if (momUnlocked && momPreviewAll) return true;
-        const now = new Date();
-        const m = now.getMonth();
-        if (m === 11) return dayNum <= now.getDate();
-        if (m === 0 || m === 1) return false;
+        const parts = new Intl.DateTimeFormat('en-US', {
+          timeZone: 'Europe/Moscow',
+          year: 'numeric',
+          month: 'numeric',
+          day: 'numeric',
+          hour: 'numeric',
+          hourCycle: 'h23'
+        }).formatToParts(new Date());
+        const p = Object.fromEntries(parts.map((part) => [part.type, Number(part.value)]));
+        if (dayNum === 9 && p.year === 2026 && p.month === 12 && p.day === 9 && p.hour < 18) return false;
+        if (p.month === 12) return dayNum <= p.day;
+        if (p.month === 1 || p.month === 2) return false;
         return false;
       }
 
@@ -2239,7 +2247,7 @@ P.S. от Нори: Я бы рассказал прямо сейчас, но С�
       ===================================================================== */
       function openEnvelope(dayNum) {
         const item = elfData.days.find((d) => d.day === dayNum);
-        if (!item) return;
+        if (!item || !isDayUnlocked(dayNum)) return;
 
         if (!state.openedDays.includes(dayNum)) {
           state.openedDays.push(dayNum);
