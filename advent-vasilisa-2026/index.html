@@ -1688,16 +1688,9 @@
           const saved = JSON.parse(momRaw);
           if (saved.formspreeUrl !== undefined) elfData.formspreeUrl = saved.formspreeUrl;
           if (saved.featuredVideo) elfData.featuredVideo = saved.featuredVideo;
-          if (Array.isArray(saved.days) && saved.days.length) {
-            const savedDays = new Map(saved.days.map((day) => [Number(day.day), day]));
-            elfData.days = elfData.days.map((day) => {
-              const savedDay = savedDays.get(Number(day.day));
-              if (!savedDay) return day;
-              const merged = { ...day, ...savedDay };
-              if (day.videoUrl && !savedDay.videoUrl) merged.videoUrl = day.videoUrl;
-              return merged;
-            });
-          }
+          // Старые локальные черновики дней не накладываем на опубликованный сценарий:
+          // иначе тексты из localStorage перекрывают обновления GitHub Pages.
+          // Настройки formspreeUrl и featuredVideo выше по-прежнему сохраняются.
         }
       } catch (e) {}
 
