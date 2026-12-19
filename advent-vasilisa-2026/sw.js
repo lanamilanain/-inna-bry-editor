@@ -1,4 +1,4 @@
-const CACHE_NAME = "vasilisa-advent-2026-12-19-v9";
+const CACHE_NAME = "vasilisa-advent-2026-12-19-v10";
 const APP_ROOT = new URL("./", self.location.href);
 
 self.addEventListener("install", (event) => {
