@@ -2669,7 +2669,7 @@
           window.location.reload();
         });
         window.addEventListener("load", () => {
-          navigator.serviceWorker.register("./sw.js?v=20261219-10", { updateViaCache: "none" })
+          navigator.serviceWorker.register("./sw.js?v=20261219-11", { updateViaCache: "none" })
             .then((registration) => registration.update())
             .catch((error) => console.warn("Не удалось обновить версию календаря:", error));
         });
