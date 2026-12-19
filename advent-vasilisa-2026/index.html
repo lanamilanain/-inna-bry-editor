@@ -1755,7 +1755,8 @@
             // поэтому изменения, сохранённые в кабинете, на странице Васи не появлялись.
             if (typeof row.title === 'string' && row.title.trim()) item.title = row.title.trim();
             if (typeof row.letter_title === 'string' && row.letter_title.trim()) item.letterTitle = row.letter_title.trim();
-            if (typeof row.letter_body === 'string' && row.letter_body.trim()) {
+            // 20 декабря: используем вступление из content.json, не даём старой облачной записи его затереть.
+            if (Number(row.day_number) !== 20 && typeof row.letter_body === 'string' && row.letter_body.trim()) {
               item.letter = row.letter_body.replace(/\\r\\n/g, '\\n').split(/\\n+/).map((part) => part.trim()).filter(Boolean);
             }
             if (typeof row.task === 'string' && row.task.trim()) item.mission = row.task.trim();
