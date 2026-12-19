@@ -2648,8 +2648,14 @@
       renderFeaturedVideo();
       loadCloudPublishedDays();
       if ("serviceWorker" in navigator) {
+        let refreshingAfterWorkerUpdate = false;
+        navigator.serviceWorker.addEventListener("controllerchange", () => {
+          if (refreshingAfterWorkerUpdate) return;
+          refreshingAfterWorkerUpdate = true;
+          window.location.reload();
+        });
         window.addEventListener("load", () => {
-          navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
+          navigator.serviceWorker.register("./sw.js?v=20261219-10", { updateViaCache: "none" })
             .then((registration) => registration.update())
             .catch((error) => console.warn("Не удалось обновить версию календаря:", error));
         });
