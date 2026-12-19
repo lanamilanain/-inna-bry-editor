@@ -1749,9 +1749,22 @@
           (data || []).filter((row) => row.updated_at && new Date(row.updated_at) > new Date('2026-11-21T10:15:42.432Z')).forEach((row) => {
             const item = elfData.days.find((day) => day.day === Number(row.day_number));
             if (!item) return;
-            if (!item.imageUrl && row.image_url) item.imageUrl = row.image_url;
-            if (!item.videoUrl && row.video_url) item.videoUrl = row.video_url;
-            if (!item.audioUrl && row.audio_url) item.audioUrl = row.audio_url;
+
+            // Облачный кабинет мамы — источник актуального текста писем.
+            // Раньше основная страница забирала из Supabase только медиафайлы,
+            // поэтому изменения, сохранённые в кабинете, на странице Васи не появлялись.
+            if (typeof row.title === 'string' && row.title.trim()) item.title = row.title.trim();
+            if (typeof row.letter_title === 'string' && row.letter_title.trim()) item.letterTitle = row.letter_title.trim();
+            if (typeof row.letter_body === 'string' && row.letter_body.trim()) {
+              item.letter = row.letter_body.replace(/\\r\\n/g, '\\n').split(/\\n+/).map((part) => part.trim()).filter(Boolean);
+            }
+            if (typeof row.task === 'string' && row.task.trim()) item.mission = row.task.trim();
+            if (typeof row.extra_text === 'string') item.extraText = row.extra_text.trim();
+            if (typeof row.is_published === 'boolean') item.isPublished = row.is_published;
+
+            if (row.image_url) item.imageUrl = row.image_url;
+            if (row.video_url) item.videoUrl = row.video_url;
+            if (row.audio_url) item.audioUrl = row.audio_url;
           });
         } catch (error) {
           console.warn('Не удалось загрузить опубликованные письма из облака:', error);
