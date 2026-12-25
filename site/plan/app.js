@@ -4,7 +4,7 @@ const key='inna.plan.v2', today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'E
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 let data={items:[],seeded:false}, tab='Instagram', opened=null, draft, active, dirty=false, timer
 const isIG=()=>tab==='Instagram'
-const labels={notes:'Текст поста',slides:'Слайды карусели',stories:'Сторис',screen:'Надпись в Reels',voice:'Что говорить в кадре или за кадром',shots:'Что снять',memo:'Для себя'}
+const labels={notes:'Текст',slides:'Слайды карусели',stories:'Сторис',screen:'Надпись в Reels',voice:'Озвучка',shots:'Что снять',memo:'Для себя'}
 function sections(p){
  const keys= p.platform==='Threads'?['notes','memo']:['notes',...(p.kind==='Карусель'?['slides']:p.kind==='Reels'?['screen','voice','shots']:[]),'stories','memo']
  return keys.flatMap(k=>Array.isArray(p[k])?p[k].map((v,i)=>[k,v,i]):[[k,p[k]||'']])
@@ -37,10 +37,8 @@ function normalize(p){
  return q
 }
 function row(p,i){
- let expanded=opened===i, parts=sections(p).filter(x=>x[1].trim()), preview=p.notes||parts[0]?.[1]||''
- return `<article><div class="summary"><button data-open="${i}" aria-expanded="${expanded}"><span class="meta">${[p.time,p.kind,p.done?'Готово':''].filter(Boolean).map(esc).join(' · ')}</span><h3>${esc(p.title)}</h3>${!expanded&&preview!==p.title?'<p class="preview">'+esc(preview)+'</p>':''}</button><input type="checkbox" aria-label="Опубликовано · ${esc(p.title)}" data-check="${i}" ${p.done?'checked':''}></div>
- ${expanded?'<div class="detail">'+parts.map(([k,v,n])=>`<div class="part"><div class="row"><b>${labels[k]} ${n===undefined?'':n+1}</b><button data-copy>Копировать</button></div><p>${esc(v)}</p></div>`).join('')+'</div>':''}
- <div class="actions"><button data-open="${i}">${expanded?'Свернуть ↑':'Открыть ↓'}</button>${!expanded&&p.notes?'<button data-quick="'+i+'">Копировать</button>':''}<button data-edit="${i}">Изменить</button></div></article>`
+ let preview=p.notes||sections(p).find(x=>x[1].trim())?.[1]||''
+ return `<article><button class="note" data-edit="${i}"><b>${esc(p.title)}</b><span>${esc(preview)}</span><small>${[p.time,isIG()?p.kind:'',p.done?'Опубликовано':''].filter(Boolean).map(esc).join(' · ')}</small></button><label class="tick"><input type="checkbox" aria-label="Опубликовано · ${esc(p.title)}" data-check="${i}" ${p.done?'checked':''}></label></article>`
 }
 function render(){
  $('#ig').setAttribute('aria-pressed',isIG());$('#th').setAttribute('aria-pressed',!isIG())
@@ -49,11 +47,11 @@ function render(){
  rows.sort((a,b)=>(a.p.day+a.p.time).localeCompare(b.p.day+b.p.time))
  let groups=new Map()
  for(let {p,i} of rows)groups.set(p.day,(groups.get(p.day)||'')+row(p,i))
- $('#count').textContent='Записей: '+rows.length+' · Готово: '+rows.filter(x=>x.p.done).length
+ $('#count').textContent=rows.filter(x=>x.p.done).length+' из '+rows.length+' готово'
  $('#feed').innerHTML=Array.from(groups,([d,html])=>{
  let date=new Date(d+'T12:00:00'), fmt=o=>date.toLocaleDateString('ru',o).replace('.','')
- return `<section data-date="${d}" class="${d===today()?'current':''}"><div class="date"><strong>${d.slice(-2)}</strong>${fmt({month:'short'})}<small>${fmt({weekday:'short'})}</small><small>${d.slice(0,4)}</small></div><div>${html}</div></section>`
- }).join('')||'<p>'+(q||f?'Здесь ничего нет. Попробуй другой фильтр.':'Нажми «＋ Свой пост», чтобы добавить первую запись. Если у тебя есть личная ссылка на план, открой её в этом браузере.')+'</p>'
+ return `<section data-date="${d}" class="${d===today()?'current':''}"><div class="date"><strong>${d.slice(-2)}</strong>${fmt({month:'short'})}<small>${fmt({weekday:'short'})}</small></div><div>${html}</div></section>`
+ }).join('')||'<p>'+(q||f?'Здесь ничего нет. Попробуй другой фильтр.':'Нажми «Создать», чтобы добавить первую запись. Если у тебя есть личная ссылка на план, открой её в этом браузере.')+'</p>'
 }
 function jump(day){
  let all=[...document.querySelectorAll('section')],s=all.find(x=>x.dataset.date>=day)||all.at(-1)
@@ -63,61 +61,95 @@ function reset(){opened=null;$('#search').value='';$('#filter').selectedIndex=0}
 function change(t){tab=t;reset();render();jump(today())}
 $('#ig').onclick=()=>change('Instagram');$('#th').onclick=()=>change('Threads')
 $('#today').onclick=()=>change(tab);$('#filter').onchange=render;$('#search').oninput=render
-async function copy(s){
- try{await navigator.clipboard.writeText(s);toast('Скопировано')}
- catch{let t=document.createElement('textarea');t.value=s;document.body.append(t);t.select();if(!document.execCommand('copy'))prompt('Скопируй текст',s);t.remove()}
+async function copy(t,b){
+ try{await navigator.clipboard.writeText(t.value)}
+ catch{t.focus();t.select();if(!document.execCommand('copy'))return}
+ b.textContent='Скопировано';setTimeout(()=>b.textContent='Копировать',1300)
 }
 $('#feed').onclick=e=>{
- let b=e.target.closest('button');if(!b)return
- let a=b.dataset
- if('open' in a){opened=opened===+a.open?null:+a.open;render();if(opened!=null){let node=$('[data-open="'+opened+'"]');if(node.getBoundingClientRect().top<68)node.closest('section').scrollIntoView()}}
- if('edit' in a)edit(+a.edit)
- if('quick' in a)copy(data.items[a.quick].notes)
- if('copy' in a)copy(b.closest('.part').querySelector('p').textContent)
+ let b=e.target.closest('[data-edit]');if(b)edit(+b.dataset.edit)
 }
 $('#feed').onchange=e=>{
  let i=+e.target.dataset.check,items=data.items.slice();items[i]={...items[i],done:e.target.checked};save({...data,items});render()
 }
+function fit(t){
+ const offset=dlg.scrollTop
+ t.style.height='auto'
+ t.style.height=t.scrollHeight+2+'px'
+ dlg.scrollTop=offset
+}
+function fitAll(){if(dlg.open)form.querySelectorAll('textarea').forEach(fit)}
 function fields(){
  draft.kind=isIG()?el.kind.value:'Ветка'
  if(!draft.stories.length)draft.stories.push('')
  $('#parts').innerHTML=sections(draft).map(([k,v,n])=>{
- let arr=n!==undefined
- return `<label>${labels[k]} ${arr?n+1:''}<textarea data-field="${k}" data-index="${n??''}" rows="${k==='slides'?14:k==='voice'?9:k==='notes'?6:3}">${esc(v)}</textarea></label>`+(arr?`<div class="row"><button class="sub" type="button" data-del="${k}" data-n="${n}">Убрать</button>${n===draft[k].length-1?'<button class="sub" type="button" data-plus="'+k+'">＋ Ещё '+labels[k].toLowerCase()+'</button>':''}</div>`:'')
+ let name=labels[k]+(n===undefined?'':' '+(n+1))
+ return `<div class="block"><div class="row"><span>${name}</span><button type="button" data-copy>Копировать</button></div><textarea aria-label="${name}" data-field="${k}" data-index="${n??''}" rows="1" placeholder="${k==='notes'?'Начни писать…':name}">${esc(v)}</textarea>${k==='stories'?'<button type="button" class="erase" data-del="'+n+'">Убрать</button>'+(n===draft.stories.length-1?'<button type="button" data-plus>＋ Сторис</button>':'<div style="clear:both"></div>'):''}</div>`
  }).join('')
+ fitAll()
 }
+function dateLabel(){
+ $('#when summary').textContent=validDay(el.day.value)?new Date(el.day.value+'T12:00:00').toLocaleDateString('ru',{day:'numeric',month:'long',year:'numeric'})+(el.time.value?' · '+el.time.value:''):'Укажи дату'
+}
+let wasDay
 function edit(i){
- active=i;draft=JSON.parse(JSON.stringify(data.items[i]||normalize({platform:tab,day:today(),title:'',time:isIG()?'18:30':'12:00'})))
+ active=i;draft=structuredClone(data.items[i]||normalize({platform:tab,day:today(),title:'',time:isIG()?'18:30':'12:00'}))
+ wasDay=draft.day
  $('#network').textContent=tab;$('#remove').hidden=i==null;$('#format').hidden=!isIG()
  for(let k of ['day','time','title','kind'])el[k].value=draft[k]
- el.done.checked=draft.done;dirty=false;fields();dlg.showModal();dlg.scrollTop=0
+ el.done.checked=draft.done;dirty=false;$('#saved').textContent='';$('#when').open=false;dateLabel()
+ fields();dlg.showModal();dlg.scrollTop=0;fitAll()
+ if(i==null)el.title.focus()
+}
+function persist(){
+ if(!dirty)return true
+ const p={...draft,day:el.day.value,time:el.time.value,done:el.done.checked,stories:draft.stories.filter(x=>x.trim())}
+ p.title=el.title.value.trim()||sections(p).find(x=>x[1].trim())?.[1].trim().split('\n')[0].slice(0,65)
+ if(!p.title&&active==null)return true
+ if(!validDay(p.day)||!p.title){$('#saved').textContent='Черновик';return false}
+ const items=data.items.slice(),i=active??items.length;items[i]=p
+ if(!save({...data,items}))return false
+ active=i;dirty=false;$('#remove').hidden=false;$('#saved').textContent='Сохранено';return true
+}
+function finish(){
+ if(!persist()){
+ if(!confirm('Не удалось сохранить. Выйти без последних изменений?'))return
+ }
+ const day=data.items[active]?.day;dlg.close();render()
+ if(day&&day!==wasDay)jump(day)
 }
 $('#add').onclick=()=>edit()
-form.oninput=e=>{dirty=true;let {field:k,index:n}=e.target.dataset;if(k){if(n==='')draft[k]=e.target.value;else draft[k][+n]=e.target.value}}
-el.kind.onchange=fields
+form.oninput=e=>{
+ let t=e.target,{field:k,index:n}=t.dataset
+ if(t===el.kind)return
+ if(k){if(n==='')draft[k]=t.value;else draft[k][+n]=t.value}
+ if(t.tagName==='TEXTAREA')fit(t)
+ if(t===el.day||t===el.time)dateLabel()
+ dirty=true;persist()
+}
+el.kind.onchange=()=>{fields();dirty=true;persist()}
 $('#parts').onclick=e=>{
- let {plus,del,n}=e.target.dataset;if(!plus&&!del)return
- if(plus)draft[plus].push('')
- if(del){if(draft[del][n]&&!confirm('Убрать этот текст?'))return;draft[del].splice(+n,1)}
- dirty=true;fields();if(plus)[...document.querySelectorAll('[data-field="'+plus+'"]')].at(-1).focus()
+ const b=e.target.closest('button');if(!b)return
+ if('copy' in b.dataset)return copy(b.closest('.block').querySelector('textarea'),b)
+ const i=b.dataset.del
+ if(i!=null){
+ if(draft.stories[i]&&!confirm('Убрать эту сторис?'))return
+ draft.stories.splice(+i,1)
+ }else draft.stories.push('')
+ fields();dirty=true;persist()
+ if(i==null)Array.from(form.querySelectorAll('[data-field="stories"]')).at(-1).focus()
 }
-$('#cancel').onclick=()=>{if(!dirty||confirm('Закрыть без сохранения?'))dlg.close()}
-dlg.oncancel=e=>{e.preventDefault();$('#cancel').click()}
-form.onsubmit=e=>{
- e.preventDefault();let p={...draft,day:el.day.value,time:el.time.value,done:el.done.checked}
- p.title=el.title.value.trim()||sections(p).find(a=>a[1].trim())?.[1].trim().split('\n')[0].slice(0,65)
- if(!p.title||!validDay(p.day))return alert('Проверь дату и добавь название или текст.')
- p.stories=p.stories.filter(x=>x.trim())
- let items=data.items.slice(),i=active??items.length;items[i]=p
- if(save({...data,items})){dlg.close();reset();opened=i;render();jump(p.day);toast('Сохранено')}
-}
-$('#remove').onclick=()=>{if(confirm('Удалить запись?')&&save({...data,items:data.items.filter((p,i)=>i!==active)})){dlg.close();opened=null;render()}}
+$('#cancel').onclick=finish
+dlg.oncancel=e=>{e.preventDefault();finish()}
+form.onsubmit=e=>{e.preventDefault();finish()}
+window.addEventListener('resize',fitAll)
+$('#remove').onclick=()=>{if(confirm('Удалить заметку?')&&save({...data,items:data.items.filter((p,i)=>i!==active)})){dirty=false;dlg.close();render()}}
 $('#backup').onclick=()=>$('#copies').showModal()
 $('#download').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='inna-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
 $('#upload').onclick=()=>$('#file').click()
 $('#file').onchange=async e=>{
  try{let a=JSON.parse(await e.target.files[0].text()),old=Array.isArray(a),items=(old?a:a.items).map(normalize)
- if(confirm(old?'Добавить записи из старого плана?':'Заменить план резервной копией?')&&save(old?{...data,items:data.items.concat(items)}:{items,seeded:!!a.seeded,revision:a.revision===3?3:0})){$('#copies').close();change(tab)}}
+ if(confirm(old?'Добавить записи из старого плана?':'Заменить план резервной копией?')&&save(old?{...data,items:data.items.concat(items)}:{items,seeded:!!a.seeded,revision:a.revision===4?4:0})){$('#copies').close();change(tab)}}
  catch{alert('Не удалось прочитать копию.')}finally{e.target.value=''}
 }
 window.onstorage=e=>{if(e.key===key)$('#notice').textContent='В другой вкладке есть изменения. Обнови страницу.'}
@@ -127,24 +159,24 @@ async function start(){
  snapshot=localStorage.getItem(key)
  if(snapshot){let a=JSON.parse(snapshot);data={...a,items:a.items.map(normalize)}}
  else{let old=localStorage.getItem('inna.blog.plan.v1');if(old)data.items=JSON.parse(old).map(normalize)}
- if(data.seeded&&!data.revision&&!location.hash)$('#notice').textContent='Чтобы обновить тексты, открой личную ссылку на план из чата.'
- if(!data.revision&&location.hash.length>1){
+ if(data.seeded&&data.revision!==4&&!location.hash)$('#notice').textContent='Чтобы обновить тексты, открой личную ссылку на план из чата.'
+ if(data.revision!==4&&location.hash.length>1){
  let raw=Uint8Array.from(atob(location.hash.slice(1).replaceAll('-','+').replaceAll('_','/')),x=>x.charCodeAt(0))
  let k=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt'])
- let res=await fetch('winter3.bin'),buf=new Uint8Array(await res.arrayBuffer())
+ let res=await fetch('winter4.bin'),buf=new Uint8Array(await res.arrayBuffer())
  let plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},k,buf.slice(12))
  const pack=JSON.parse(new TextDecoder().decode(plain))
  const updated=pack.items.map(normalize),original=pack.previous.map(normalize)
  let items=data.seeded?data.items.map(p=>{
    const i=original.findIndex(o=>o.platform===p.platform&&o.kind===p.kind&&o.title===p.title)
-   if(i<0||p.done)return p
+   if(i<0||p.done||data.revision===3&&i!==0)return p
    const edited={...p}
    for(const field of Object.keys(labels)){
-    if(JSON.stringify(p[field])===JSON.stringify(original[i][field]))edited[field]=updated[i][field]
+    if(JSON.stringify(p[field])===JSON.stringify(original[i][field])||(i===0&&JSON.stringify(p[field])===JSON.stringify(normalize(pack.last)[field])))edited[field]=updated[i][field]
    }
    return edited
  }):data.items.concat(updated)
- const next={items,seeded:true,revision:3}
+ const next={items,seeded:true,revision:4}
  if(!save(next))data=next
  }
  }catch{$('#notice').textContent='Не удалось загрузить план. Проверь личную ссылку и доступ к памяти браузера.'}

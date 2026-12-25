@@ -1,23 +1,24 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#140d0a"><meta name="referrer" content="no-referrer"><meta name="color-scheme" content="dark"><title>План публикаций · inna.bry</title>
-<link rel="stylesheet" href="style.css?v=3"></head>
+<meta name="theme-color" content="#140d0a"><meta name="referrer" content="no-referrer"><meta name="color-scheme" content="dark"><title>Заметки · inna.bry</title>
+<link rel="stylesheet" href="style.css?v=4"></head>
 <body>
-<header><div class="wrap"><div class="row"><span class="brand">inna.bry</span><button id="backup">Резервная копия</button></div>
-<h1>План публикаций</h1>
-<nav><button id="ig">Instagram</button><button id="th">Threads</button></nav></div></header>
-<div class="tools"><div class="wrap row"><button id="today">Сегодня</button><select id="filter" aria-label="Фильтр"><option>Все</option><option>В плане</option><option>Готово</option></select><button class="primary" id="add">＋ Свой пост</button></div></div>
-<main class="wrap"><input id="search" type="search" placeholder="Поиск по текстам" aria-label="Поиск по текстам"><div id="notice" role="alert"></div><div class="row info"><span id="count"></span><span>Время по Москве</span></div><div id="feed"></div></main>
+<header class="wrap">
+<div class="row"><h1>Мои заметки</h1><button id="backup" aria-label="Резервная копия" title="Резервная копия">•••</button></div>
+<nav><button id="ig">Instagram</button><button id="th">Threads</button></nav></header>
+<main class="wrap"><div class="row tools"><input id="search" type="search" aria-label="Поиск" placeholder="Поиск"><select id="filter" aria-label="Фильтр"><option>Все</option><option>В плане</option><option>Готово</option></select></div>
+<div id="notice" role="alert"></div><div id="feed"></div></main>
+<footer><div class="wrap row"><button id="today">Сегодня</button><span id="count"></span><button id="add" aria-label="Добавить заметку" title="Добавить заметку"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-8M10 15l-2 1 1-4L19 2a2 2 0 0 1 3 3L12 15z"/></svg>Создать</button></div></footer>
 <dialog id="editor"><form id="form">
-<div class="row bar"><button type="button" id="cancel">Закрыть</button><b id="network"></b><button class="primary">Сохранить</button></div>
+<div class="row bar"><button type="button" id="cancel">‹ <span id="network"></span></button><span id="saved" role="status"></span><button class="primary">Готово</button></div>
 <div class="fields">
-<div class="pair"><label>Дата<input name="day" type="date" required></label><label>Время (МСК)<input name="time" type="time"></label></div>
-<label>Название<input name="title" placeholder="Можно оставить пустым"></label>
-<label id="format">Формат<select name="kind"><option>Пост</option><option>Карусель</option><option>Reels</option><option>Сторис</option></select></label>
-<div id="parts"></div><label class="row status"><input name="done" type="checkbox">Опубликовано</label>
-<button type="button" id="remove">Удалить запись</button>
+<details id="when"><summary></summary><div class="row"><label>Дата<input name="day" type="date" required></label><label>Время (МСК)<input name="time" type="time"></label></div></details>
+<div class="row"><select id="format" aria-label="Формат" name="kind"><option>Пост</option><option>Карусель</option><option>Reels</option><option>Сторис</option></select><label class="row status"><input name="done" type="checkbox">Опубликовано</label></div>
+<textarea name="title" rows="1" placeholder="Название" aria-label="Название"></textarea>
+<div id="parts"></div>
+<button type="button" id="remove">Удалить заметку</button>
 </div></form></dialog>
 <dialog id="copies"><div class="fields"><div class="row"><b>Резервная копия</b><button onclick="this.closest('dialog').close()">Закрыть</button></div>
 <p>Правки остаются в этом браузере. Для другого устройства сохрани копию и перенеси её туда. В JSON тексты открыты, храни файл у себя.</p>
 <button class="primary" id="download">Скачать JSON</button> <button id="upload">Импортировать</button><input hidden type="file" id="file" accept=".json,application/json"><p>Можно добавить записи старого Inna Blog или восстановить новую копию.</p></div></dialog>
-<div role="status" id="toast" hidden></div><script src="app.js?v=3"></script></body></html>
+<div role="status" id="toast" hidden></div><script src="app.js?v=4"></script></body></html>
