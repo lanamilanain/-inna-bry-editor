@@ -4,7 +4,7 @@ const key='inna.plan.v2', today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'E
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 let data={items:[],seeded:false}, tab='Instagram', opened=null, draft, active, dirty=false, timer
 const isIG=()=>tab==='Instagram'
-const labels={notes:'Текст поста',slides:'Слайд',stories:'Сторис',screen:'Надпись в Reels',voice:'Озвучка',shots:'Что снять',memo:'Для себя'}
+const labels={notes:'Текст поста',slides:'Слайды карусели',stories:'Сторис',screen:'Надпись в Reels',voice:'Что говорить в кадре или за кадром',shots:'Что снять',memo:'Для себя'}
 function sections(p){
  const keys= p.platform==='Threads'?['notes','memo']:['notes',...(p.kind==='Карусель'?['slides']:p.kind==='Reels'?['screen','voice','shots']:[]),'stories','memo']
  return keys.flatMap(k=>Array.isArray(p[k])?p[k].map((v,i)=>[k,v,i]):[[k,p[k]||'']])
@@ -24,7 +24,11 @@ function normalize(p){
  if(typeof q.kind!=='string'||typeof q.time!=='string'||q.time&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(q.time))throw Error()
  for(let k in labels){
  let v=p[k]
- if(['slides','stories'].includes(k)){if(v!=null&&(!Array.isArray(v)||v.some(x=>typeof x!=='string')))throw Error();q[k]=v||[]}
+ if(k==='slides' && Array.isArray(v)){
+   if(v.some(x=>typeof x!=='string'))throw Error()
+   q.slides=v.length>1?v.map((x,i)=>String(i+1).padStart(2,'0')+'. '+x).join('\n\n'):(v[0]||'')
+  }
+  else if(k==='stories'){if(v!=null&&(!Array.isArray(v)||v.some(x=>typeof x!=='string')))throw Error();q[k]=v||[]}
  else{if(v!=null&&typeof v!=='string')throw Error();q[k]=v||''}
  }
  if(p.platform==='Сторис'){q.kind='Сторис';q.stories=[p.notes||p.title];q.notes=''}
@@ -76,10 +80,10 @@ $('#feed').onchange=e=>{
 }
 function fields(){
  draft.kind=isIG()?el.kind.value:'Ветка'
- for(let k of ['stories','slides'])if(!draft[k].length)draft[k].push('')
+ if(!draft.stories.length)draft.stories.push('')
  $('#parts').innerHTML=sections(draft).map(([k,v,n])=>{
  let arr=n!==undefined
- return `<label>${labels[k]} ${arr?n+1:''}<textarea data-field="${k}" data-index="${n??''}" rows="${k==='notes'?6:3}">${esc(v)}</textarea></label>`+(arr?`<div class="row"><button class="sub" type="button" data-del="${k}" data-n="${n}">Убрать</button>${n===draft[k].length-1?'<button class="sub" type="button" data-plus="'+k+'">＋ Ещё '+labels[k].toLowerCase()+'</button>':''}</div>`:'')
+ return `<label>${labels[k]} ${arr?n+1:''}<textarea data-field="${k}" data-index="${n??''}" rows="${k==='slides'?14:k==='voice'?9:k==='notes'?6:3}">${esc(v)}</textarea></label>`+(arr?`<div class="row"><button class="sub" type="button" data-del="${k}" data-n="${n}">Убрать</button>${n===draft[k].length-1?'<button class="sub" type="button" data-plus="'+k+'">＋ Ещё '+labels[k].toLowerCase()+'</button>':''}</div>`:'')
  }).join('')
 }
 function edit(i){
@@ -103,7 +107,7 @@ form.onsubmit=e=>{
  e.preventDefault();let p={...draft,day:el.day.value,time:el.time.value,done:el.done.checked}
  p.title=el.title.value.trim()||sections(p).find(a=>a[1].trim())?.[1].trim().split('\n')[0].slice(0,65)
  if(!p.title||!validDay(p.day))return alert('Проверь дату и добавь название или текст.')
- for(let k of ['slides','stories'])p[k]=p[k].filter(x=>x.trim())
+ p.stories=p.stories.filter(x=>x.trim())
  let items=data.items.slice(),i=active??items.length;items[i]=p
  if(save({...data,items})){dlg.close();reset();opened=i;render();jump(p.day);toast('Сохранено')}
 }
@@ -113,7 +117,7 @@ $('#download').onclick=()=>{let a=document.createElement('a');a.href=URL.createO
 $('#upload').onclick=()=>$('#file').click()
 $('#file').onchange=async e=>{
  try{let a=JSON.parse(await e.target.files[0].text()),old=Array.isArray(a),items=(old?a:a.items).map(normalize)
- if(confirm(old?'Добавить записи из старого плана?':'Заменить план резервной копией?')&&save(old?{...data,items:data.items.concat(items)}:{items,seeded:!!a.seeded})){$('#copies').close();change(tab)}}
+ if(confirm(old?'Добавить записи из старого плана?':'Заменить план резервной копией?')&&save(old?{...data,items:data.items.concat(items)}:{items,seeded:!!a.seeded,revision:a.revision===3?3:0})){$('#copies').close();change(tab)}}
  catch{alert('Не удалось прочитать копию.')}finally{e.target.value=''}
 }
 window.onstorage=e=>{if(e.key===key)$('#notice').textContent='В другой вкладке есть изменения. Обнови страницу.'}
@@ -123,13 +127,25 @@ async function start(){
  snapshot=localStorage.getItem(key)
  if(snapshot){let a=JSON.parse(snapshot);data={...a,items:a.items.map(normalize)}}
  else{let old=localStorage.getItem('inna.blog.plan.v1');if(old)data.items=JSON.parse(old).map(normalize)}
- if(!data.seeded&&location.hash.length>1){
+ if(data.seeded&&!data.revision&&!location.hash)$('#notice').textContent='Чтобы обновить тексты, открой личную ссылку на план из чата.'
+ if(!data.revision&&location.hash.length>1){
  let raw=Uint8Array.from(atob(location.hash.slice(1).replaceAll('-','+').replaceAll('_','/')),x=>x.charCodeAt(0))
  let k=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt'])
- let res=await fetch('winter.bin'),buf=new Uint8Array(await res.arrayBuffer())
+ let res=await fetch('winter3.bin'),buf=new Uint8Array(await res.arrayBuffer())
  let plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},k,buf.slice(12))
- let items=JSON.parse(new TextDecoder().decode(plain)).map(normalize)
- if(!save({items:data.items.concat(items),seeded:true}))data.items.push(...items)
+ const pack=JSON.parse(new TextDecoder().decode(plain))
+ const updated=pack.items.map(normalize),original=pack.previous.map(normalize)
+ let items=data.seeded?data.items.map(p=>{
+   const i=original.findIndex(o=>o.platform===p.platform&&o.kind===p.kind&&o.title===p.title)
+   if(i<0||p.done)return p
+   const edited={...p}
+   for(const field of Object.keys(labels)){
+    if(JSON.stringify(p[field])===JSON.stringify(original[i][field]))edited[field]=updated[i][field]
+   }
+   return edited
+ }):data.items.concat(updated)
+ const next={items,seeded:true,revision:3}
+ if(!save(next))data=next
  }
  }catch{$('#notice').textContent='Не удалось загрузить план. Проверь личную ссылку и доступ к памяти браузера.'}
  document.body.inert=false;change(tab)
