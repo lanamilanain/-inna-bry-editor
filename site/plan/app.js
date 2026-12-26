@@ -87,12 +87,17 @@ function fields(){
  if(!draft.stories.length)draft.stories.push('')
  $('#parts').innerHTML=sections(draft).map(([k,v,n])=>{
  let name=(k==='notes'?(tab==='Threads'?'Текст ветки':isIG()?'Подпись':'Моя запись'):labels[k])+(n===undefined?'':' '+(n+1))
- const fold=['memo','shots'].includes(k);return `${fold?'<details class="extra"><summary>'+name+'</summary>':''}<div class="block"><div class="row"><span>${name}</span><button type="button" data-copy>Копировать</button></div><textarea aria-label="${name}" data-field="${k}" data-index="${n??''}" rows="1" placeholder="${k==='notes'?'Начни писать…':name}">${esc(v)}</textarea>${k==='stories'?'<button type="button" class="erase" data-del="'+n+'">Убрать</button>'+(n===draft.stories.length-1?'<button type="button" data-plus>＋ Сторис</button>':'<div style="clear:both"></div>'):''}</div>${fold?'</details>':''}`
+ const fold=['memo','shots'].includes(k);return `${fold?'<details class="extra"><summary>'+name+'</summary>':''}<div class="block" data-part="${k}"><div class="row"><span>${name}</span><button type="button" data-copy>Копировать</button></div><textarea aria-label="${name}" data-field="${k}" data-index="${n??''}" rows="1" placeholder="${k==='notes'?'Начни писать…':name}">${esc(v)}</textarea>${k==='stories'?'<button type="button" class="erase" data-del="'+n+'">Убрать</button>'+(n===draft.stories.length-1?'<button type="button" data-plus>＋ Сторис</button>':'<div style="clear:both"></div>'):''}</div>${fold?'</details>':''}`
  }).join('')
  fitAll()
 }
+function calendar(open){
+ $('#calendar').hidden=!open
+ $('#when').setAttribute('aria-expanded',String(open))
+}
+$('#when').onclick=()=>calendar($('#calendar').hidden)
 function dateLabel(){
- $('#when summary').textContent=validDay(el.day.value)?new Date(el.day.value+'T12:00:00').toLocaleDateString('ru',{day:'numeric',month:'long',year:'numeric'})+(el.time.value?' · '+el.time.value:''):'Укажи дату'
+ $('#when').textContent=validDay(el.day.value)?new Date(el.day.value+'T12:00:00').toLocaleDateString('ru',{day:'numeric',month:'short'})+(el.time.value?' · '+el.time.value:''):'Укажи дату'
 }
 let wasDay
 function edit(i){
@@ -100,8 +105,8 @@ function edit(i){
  wasDay=draft.day
  $('#network').textContent=tab;$('#remove').hidden=i==null;$('#format').hidden=!isIG()
  for(let k of ['day','time','title','kind'])el[k].value=draft[k]
- el.done.checked=draft.done;dirty=false;$('#saved').textContent='';$('#when').open=false;dateLabel()
- fields();dlg.showModal();dlg.scrollTop=0;fitAll()
+ el.done.checked=draft.done;dirty=false;$('#saved').textContent='';calendar(false);dateLabel()
+ fields();dlg.showModal();dlg.scrollTop=0;fitAll();document.fonts.ready.then(fitAll)
  if(i==null)el.title.focus()
 }
 function persist(){
@@ -157,6 +162,8 @@ $('#file').onchange=async e=>{
 }
 window.onstorage=e=>{if(e.key===key)$('#notice').textContent='В другой вкладке есть изменения. Обнови страницу.'}
 async function start(){
+ const width=Number(new URLSearchParams(location.search).get('width'))
+ if([320,375,390,402,430].includes(width))document.documentElement.style.setProperty('--page',width+'px')
  document.body.inert=true
  try{
  snapshot=localStorage.getItem(key)
